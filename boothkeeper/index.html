@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Boothie boothkeepers</title>
+<style>
+  /* Self-hosted brand fonts — same files the legal pages use. */
+  @font-face { font-family: 'Fraunces'; src: url('../assets/fonts/Fraunces-Variable.ttf') format('truetype');
+    font-weight: 100 900; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Poppins'; src: url('../assets/fonts/Poppins-Regular.ttf') format('truetype');
+    font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Poppins'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype');
+    font-weight: 500; font-style: normal; font-display: swap; }
+  :root { --ink:#493D3B; --coral:#E98298; --pink:#F6C1CD; --blue:#A8CDE5; --cream:#FFF8F3; --muted:#6E5F5B;
+    --font-body: 'Poppins', 'Segoe UI', sans-serif; --font-display: 'Fraunces', 'Segoe UI', serif; }
+  body { font-family: var(--font-body); font-weight: 400; background: var(--cream); color: var(--ink); margin: 0 auto; max-width: 880px; padding: 24px; }
+  h1, h2 { font-family: var(--font-display); font-weight: 600; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 32px; }
+  .card { background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 16px 20px; margin: 12px 0; }
+  .row { margin: 4px 0; } .label { font-weight: 500; }
+  .chip { display: inline-block; background: var(--cream); border: 1px solid var(--ink); border-radius: 999px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: .85rem; }
+  .warn { background: #FFF0F3; border-radius: 8px; padding: 8px 10px; }
+  img.thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; margin: 4px; border: 1px solid var(--pink); cursor: pointer; vertical-align: top; }
+  img.thumb:hover { border-color: var(--blue); opacity: .85; }
+  .photowrap { display: inline-block; position: relative; margin: 4px; }
+  .photowrap button { position: absolute; top: 0; right: 0; padding: 2px 8px; font-size: .7rem; border-radius: 8px; }
+  button { font: inherit; font-weight: 500; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 22px; cursor: pointer; background: #fff; color: var(--ink); min-height: 44px; }
+  button:hover { opacity: .9; }
+  .approve { background: var(--coral); color: #3A2E2C; } .reject { background: var(--pink); }
+  .ghost { background: var(--cream); }
+  .empty { color: var(--muted); font-style: italic; }
+  .flash { background: var(--blue); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+  .flash.bad { background: #FFF0F3; }
+  a { color: #8A4A5A; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 18px; }
+  .tabs button { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    color: var(--ink); font-weight: 500; border: 2px solid var(--ink); border-radius: 999px;
+    padding: 8px 18px; background: #fff; }
+  .tabs button.active { background: var(--coral); color: #3A2E2C; }
+  .badge { background: var(--ink); color: #fff; border-radius: 999px; font-size: .75rem;
+    padding: 1px 8px; font-weight: 500; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 6px; }
+  .stat { background: #fff; border: 2px solid var(--ink); border-radius: 16px;
+    padding: 10px 16px; min-width: 148px; }
+  .stat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1.2; }
+  .stat span { font-size: .78rem; color: var(--muted); }
+  .cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(288px, 1fr)); }
+  .dist { margin-bottom: 10px; }
+  .dist:last-child { margin-bottom: 0; }
+  .dist .row { display: flex; justify-content: space-between; gap: 12px; font-size: .85rem; }
+  .bar { background: #F7EDE8; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 3px; }
+  .bar i { display: block; height: 100%; background: var(--coral); }
+  .note { color: var(--muted); font-size: .9rem; }
+  table.data { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.data th, table.data td { text-align: left; padding: 6px 8px;
+    border-bottom: 1px solid #EADFD9; vertical-align: top; }
+  table.data th { background: var(--cream); }
+  table.data td:first-child { white-space: nowrap; }
+  table.data tbody tr:last-child td { border-bottom: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 4px; }
+  .topbar .who { font-size: .85rem; color: var(--muted); }
+  .keeperlist { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .keeperlist .chip { font-size: .9rem; padding: 4px 12px; }
+  input[type=email] { font: inherit; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; background: #fff; }
+  .spinner { color: var(--muted); font-style: italic; padding: 20px 4px; }
+  .foot { margin-top: 36px; }
+  code { background: var(--cream); border-radius: 6px; padding: 1px 6px; font-size: .85em; }
+</style>
+<!-- Vendored Firebase SDKs (v12.7.0 compat builds, self-hosted beside the
+     fonts so this page follows the same "no CDN" house rule as the rest of
+     the site). The Auth/Firestore/Storage traffic itself still goes to
+     Google — sign-in cannot avoid that. -->
+<script src="../assets/firebase-app-compat.js"></script>
+<script src="../assets/firebase-auth-compat.js"></script>
+<script src="../assets/firebase-firestore-compat.js"></script>
+<script src="../assets/firebase-storage-compat.js"></script>
+</head>
+<body>
+<h1>Boothie boothkeepers</h1>
+<p class="note">The moderation queue, in your browser. Everything people post lands here
+as PENDING first, and only keepers can see it — the security rules behind this page
+deny every moderation action unless you are signed in with a keeper Google account.</p>
+
+<div id="flash" class="flash" hidden></div>
+
+<section id="setup" class="card" hidden>
+  <div class="row label">This console is not switched on yet</div>
+  <p>The web app config has not been filled in. Register a web app in the Firebase
+  console (Project settings → General → Your apps → Web), paste its
+  <code>apiKey</code> into the CONFIG block at the top of this page's script, and
+  publish again. Until then, the loopback console
+  (<code>node tools/console/server.cjs</code>) still works on the dev machine.</p>
+</section>
+
+<section id="signin" class="card" hidden>
+  <div class="row label">Sign in to moderate</div>
+  <p>Keepers approve, reject, apply and remove queued content. Your Google account
+  must be on the keeper list — everyone else is refused by the security rules
+  themselves, so a stranger with this page's address can read nothing and change
+  nothing.</p>
+  <button id="popup-signin" class="approve" type="button">Sign in with Google</button>
+  <button id="redirect-signin" class="ghost" type="button" hidden>Sign in (redirect)</button>
+  <p class="note" id="signin-error"></p>
+</section>
+
+<section id="notkeeper" class="card" hidden>
+  <div class="warn">
+    <span class="label">Not a boothkeeper</span>
+    <p id="notkeeper-who">This account is not on the keeper list. Sign out to try a
+    different account, or ask an existing keeper to add your email in the Team tab.</p>
+  </div>
+  <button id="notkeeper-signout" class="ghost" type="button">Sign out</button>
+</section>
+
+<main id="app" hidden>
+  <div class="topbar">
+    <span class="who" id="who"></span>
+    <button id="signout" class="ghost" type="button">Sign out</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="content"><p class="spinner">Loading…</p></div>
+</main>
+
+<p class="note foot">Hosted as a static page (GitHub Pages) with no backend of its
+own: the Firebase security rules decide every read and write, and the keeper roster
+lives in <code>settings/boothkeepers</code>. The primary keeper is pinned in the
+rules, so an emptied roster can never lock Boothie out of its own moderation. The
+loopback Admin-SDK console remains the offline fallback and the one-off-script tool.</p>
+
+<script>
+'use strict';
+
+// --- Web app config ------------------------------------------------------
+// These values are PUBLIC by design (a web API key only identifies the
+// project). All real access control lives in firestore.rules/storage.rules:
+// without a signed-in keeper account this page can read and write nothing.
+// To switch the console on: register a web app in the Firebase console
+// (Project settings -> General -> Your apps -> Add web app), paste its
+// apiKey here, add boothieapp.co.uk to Auth -> Settings -> Authorized
+// domains, then publish (tools/publish-legal.ps1 -Only boothkeeper).
+var CONFIG = {
+  apiKey: 'AIzaSyC3WuhF7zqaPHUNTAU-nF9FaKJyhfkrfLQ',
+  authDomain: 'boothie-ff901.firebaseapp.com',
+  projectId: 'boothie-ff901',
+  storageBucket: 'boothie-ff901.firebasestorage.app'
+};
+
+// Must match keeperOwner() in firestore.rules and storage.rules: the pinned
+// primary keeper, who keeps their powers even if the roster is emptied.
+var OWNER_EMAIL = 'josh383451@gmail.com';
+
+var QUEUES = {
+  booths: 'Booth submissions',
+  reviews: 'Reviews',
+  edit_suggestions: 'Edit suggestions',
+  reports: 'Reports'
+};
+var RESEARCH_COLLECTION = 'research_responses';
+var ROSTER_DOC = 'settings/boothkeepers';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function pretty(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+}
+function $(id) { return document.getElementById(id); }
+
+var configured = CONFIG.apiKey.length >= 30 && CONFIG.apiKey.indexOf('TODO') !== 0;
+
+function show(which) {
+  ['setup', 'signin', 'notkeeper', 'app'].forEach(function (id) { $(id).hidden = (id !== which); });
+}
+
+function flash(msg, bad) {
+  var el = $('flash');
+  el.textContent = msg;
+  el.className = 'flash' + (bad ? ' bad' : '');
+  el.hidden = !msg;
+  window.scrollTo(0, 0);
+}
+
+// A friendly line for rule/network failures - never a raw stack.
+function errText(err) {
+  var code = err && err.code ? String(err.code) : '';
+  if (code === 'permission-denied') return 'The security rules refused that - is this account still a keeper?';
+  if (code === 'unavailable') return 'Cannot reach Firestore right now - check the connection and try again.';
+  if (code === 'not-found') return 'That document no longer exists (someone else may have moderated it).';
+  return (err && err.message) ? err.message : 'Something went wrong - try again.';
+}
+
+if (!configured) {
+  show('setup');
+} else {
+  firebase.initializeApp(CONFIG);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  var storage = firebase.storage();
+
+  var state = { email: null, keeper: false, roster: [], tab: 'booths', boothIdx: null, counts: {} };
+
+  // --- Sign in ----------------------------------------------------------
+  var provider = new firebase.auth.GoogleAuthProvider();
+
+  $('popup-signin').addEventListener('click', function () {
+    $('signin-error').textContent = '';
+    auth.signInWithPopup(provider).catch(function (err) {
+      var code = String((err && err.code) || '');
+      if (code.indexOf('popup') >= 0 || code.indexOf('cancelled') >= 0 || code.indexOf('closed') >= 0) {
+        $('signin-error').textContent = 'The popup did not open - allow popups for this site, or use the redirect sign-in.';
+        $('redirect-signin').hidden = false;
+      } else {
+        $('signin-error').textContent = errText(err);
+      }
+    });
+  });
+  $('redirect-signin').addEventListener('click', function () {
+    auth.signInWithRedirect(provider).catch(function (e) { $('signin-error').textContent = errText(e); });
+  });
+
+  function signOut() { auth.signOut().then(function () { show('signin'); flash(''); }); }
+  $('signout').addEventListener('click', signOut);
+  $('notkeeper-signout').addEventListener('click', signOut);
+
+  auth.getRedirectResult().catch(function (e) { $('signin-error').textContent = errText(e); });
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) { state.email = null; state.keeper = false; show('signin'); return; }
+    state.email = user.email || '';
+
+    function grant(keeper) {
+      state.keeper = keeper;
+      if (!keeper) {
+        $('notkeeper-who').textContent = 'Signed in as ' + state.email +
+          ' - that address is not on the keeper list. Sign out to try another account, ' +
+          'or ask an existing keeper to add it in the Team tab.';
+        show('notkeeper');
+        return;
+      }
+      $('who').textContent = 'Signed in as ' + state.email + (state.email === OWNER_EMAIL ? ' (owner)' : ' (boothkeeper)');
+      show('app');
+      selectTab(state.tab);
+    }
+
+    // Is this account a keeper? Ask the rules: reading the roster doc is a
+    // keeper-only read, so PERMISSION_DENIED means "not a keeper" without
+    // trusting any client-side list. A readable doc (even a missing one)
+    // means the rules let us through.
+    db.doc(ROSTER_DOC).get().then(function (snap) {
+      state.roster = (snap.exists && snap.data().emails) ? snap.data().emails : [];
+      grant(true);
+    }).catch(function (err) {
+      if (String(err && err.code) === 'permission-denied') { grant(false); }
+      else { grant(state.email === OWNER_EMAIL); flash(errText(err), true); }
+    });
+  });
+
+  // --- Tabs and counts ----------------------------------------------------
+  function renderTabs() {
+    var html = '';
+    Object.keys(QUEUES).forEach(function (col) {
+      html += '<button type="button" data-tab="' + col + '" class="' + (state.tab === col ? 'active' : '') + '">' +
+        esc(QUEUES[col]) + ' <span class="badge">' + (state.counts[col] == null ? '…' : state.counts[col]) + '</span></button>';
+    });
+    html += '<button type="button" data-tab="research" class="' + (state.tab === 'research' ? 'active' : '') +
+      '">Research <span class="badge">' + (state.counts.research == null ? '…' : state.counts.research) + '</span></button>';
+    html += '<button type="button" data-tab="team" class="' + (state.tab === 'team' ? 'active' : '') + '">Team</button>';
+    $('tabs').innerHTML = html;
+  }
+
+  function refreshCounts() {
+    var jobs = Object.keys(QUEUES).map(function (col) {
+      return db.collection(col).where('status', '==', 'PENDING').count().get()
+        .then(function (r) { state.counts[col] = r.data().count; });
+    });
+    jobs.push(db.collection(RESEARCH_COLLECTION).count().get().then(function (r) { state.counts.research = r.data().count; }));
+    return Promise.all(jobs).then(renderTabs);
+  }
+
+  function selectTab(tab) {
+    state.tab = tab;
+    renderTabs();
+    $('content').innerHTML = '<p class="spinner">Loading…</p>';
+    refreshCounts().catch(function () {});
+    if (tab === 'research') { renderResearch(); }
+    else if (tab === 'team') { renderTeam(); }
+    else { renderQueue(tab); }
+  }
+
+  $('tabs').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-tab]');
+    if (btn) selectTab(btn.getAttribute('data-tab'));
+  });
+
+  // --- Queue rendering (mirrors tools/console/server.cjs) ----------------
+  async function boothIndex() {
+    if (state.boothIdx) return state.boothIdx;
+    var snap = await db.collection('booths').get();
+    var map = {};
+    snap.forEach(function (d) { map[d.id] = d.data(); });
+    state.boothIdx = map;
+    return map;
+  }
+
+  function mapsLink(lat, lng) {
+    return '<a href="https://www.google.com/maps?q=' + esc(lat) + ',' + esc(lng) +
+      '" target="_blank" rel="noreferrer">' + esc(lat) + ', ' + esc(lng) + '</a>';
+  }
+
+  function photoThumbs(photos) {
+    if (!Array.isArray(photos) || !photos.length) return '';
+    var out = '<div class="row"><span class="label">Photos</span>';
+    photos.forEach(function (u) {
+      out += '<a href="' + esc(u) + '" target="_blank" rel="noreferrer"><img class="thumb" src="' +
+        esc(u) + '" alt="submission photo" title="Click to open full size"></a>';
+    });
+    return out + '</div>';
+  }
+
+  function moderateButtons(col, id, labels) {
+    return '<div style="margin-top:8px">' +
+      '<button type="button" class="approve" data-act="moderate" data-col="' + col + '" data-id="' + esc(id) +
+      '" data-decision="approve">' + labels.approve + '</button> ' +
+      '<button type="button" class="reject" data-act="moderate" data-col="' + col + '" data-id="' + esc(id) +
+      '" data-decision="reject">' + labels.reject + '</button> ' +
+      (col === 'reports'
+        ? '<button type="button" class="reject" data-act="remove-booth" data-id="' + esc(id) + '">Remove booth</button>'
+        : '') +
+      '</div>';
+  }
+
+  function boothCardHtml(id, b) {
+    return '<div class="card">' +
+      '<div class="row"><span class="label">' + esc(b.name) + '</span> <span class="chip">' + esc(pretty(b.type)) + '</span>' +
+      (b.status ? ' <span class="chip">' + esc(b.status) + '</span>' : '') +
+      (b.closed ? ' <span class="chip">closed</span>' : '') + '</div>' +
+      '<div class="row"><span class="label">Where:</span> ' + esc(b.address) + ', ' + esc(b.city) + ' - ' + mapsLink(b.latitude, b.longitude) + '</div>' +
+      '<div class="row"><span class="label">Price:</span> ' + esc(pretty(b.priceBand)) + (b.priceNote ? ' - <em>' + esc(b.priceNote) + '</em>' : '') + '</div>' +
+      '<div class="row"><span class="label">Features:</span>' +
+      ((Array.isArray(b.features) && b.features.length)
+        ? b.features.map(function (f) { return ' <span class="chip">' + esc(pretty(f)) + '</span>'; }).join('')
+        : ' none') + '</div>' +
+      photoThumbs(b.photos) + '</div>';
+  }
+
+  function boothLink(id, name) {
+    return '<button type="button" class="ghost" data-act="manage" data-id="' + esc(id) +
+      '" style="padding:2px 12px;min-height:0">' + esc(name || id) + '</button>';
+  }
+
+  async function renderQueue(col) {
+    try {
+      var snap = await db.collection(col).where('status', '==', 'PENDING').get();
+      var idx = col === 'booths' ? {} : await boothIndex();
+      if (!snap.size) {
+        $('content').innerHTML = queueNote(col) + '<p class="empty">All clear - nothing waiting here 🎀</p>';
+        return;
+      }
+      var html = queueNote(col);
+      snap.forEach(function (d) {
+        var v = d.data();
+        if (col === 'booths') {
+          html += boothCardHtml(d.id, v) +
+            '<div style="margin:-6px 0 12px">' + moderateButtons('booths', d.id, { approve: 'Approve', reject: 'Reject' }) + '</div>';
+        } else if (col === 'reviews') {
+          html += '<div class="card"><div class="row"><span class="label">' +
+            '♥'.repeat(Math.max(1, Math.min(5, Number(v.rating) || 0))) + '</span> on ' +
+            boothLink(v.boothId, idx[v.boothId] && idx[v.boothId].name) + '</div>' +
+            '<div class="row">"' + esc(v.text) + '"</div>' + photoThumbs(v.photos) +
+            moderateButtons('reviews', d.id, { approve: 'Approve', reject: 'Reject' }) + '</div>';
+        } else if (col === 'reports') {
+          html += '<div class="card"><div class="row"><span class="label">' + esc(pretty(v.reason)) + '</span> on ' +
+            boothLink(v.boothId, idx[v.boothId] && idx[v.boothId].name) + '</div>' +
+            (v.note ? '<div class="row"><span class="label">Note:</span> "' + esc(v.note) + '"</div>' : '<div class="row empty">No extra note</div>') +
+            moderateButtons('reports', d.id, { approve: 'Resolve', reject: 'Dismiss' }) + '</div>';
+        } else { // edit_suggestions
+          var booth = idx[v.boothId];
+          var changes = '';
+          var before = function (label, cur, next) {
+            return '<div class="row"><span class="label">' + label + ':</span> ' + esc(cur) + ' → <strong>' + esc(next) + '</strong></div>';
+          };
+          if (v.priceBand != null) changes += before('priceBand', booth ? booth.priceBand : '-', v.priceBand);
+          if (v.priceNote != null) changes += before('priceNote', booth ? booth.priceNote : '-', v.priceNote);
+          if (v.features != null) {
+            changes += '<div class="row"><span class="label">features:</span> ' +
+              ((booth && Array.isArray(booth.features)) ? (booth.features.map(pretty).join(', ') || 'none') : '-') +
+              ' → ' + v.features.map(function (f) { return ' <span class="chip">' + esc(pretty(f)) + '</span>'; }).join('') + '</div>';
+          }
+          if (v.closed) {
+            changes += '<div class="row warn"><span class="label">closed:</span> approving this REMOVES the booth from the public map (no in-app "closed" state yet).</div>';
+          }
+          html += '<div class="card"><div class="row">For ' + boothLink(v.boothId, booth && booth.name) + '</div>' +
+            (changes || '<div class="row empty">No field changes</div>') +
+            (v.note ? '<div class="row"><span class="label">Note:</span> "' + esc(v.note) + '"</div>' : '') +
+            moderateButtons('edit_suggestions', d.id, { approve: 'Apply', reject: 'Reject' }) + '</div>';
+        }
+      });
+      $('content').innerHTML = html;
+    } catch (err) {
+      $('content').innerHTML = '<p class="empty">' + esc(errText(err)) + '</p>';
+    }
+  }
+
+  function queueNote(col) {
+    return '<p class="note">' + esc(QUEUES[col]) + ' - pending items only. ' +
+      '<button type="button" class="ghost" data-act="refresh" style="padding:2px 14px;min-height:0">Refresh</button></p>';
+  }
+
+  $('content').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    btn.disabled = true;
+    if (act === 'refresh') { state.boothIdx = null; selectTab(state.tab); return; }
+    if (act === 'moderate') { doModerate(btn.getAttribute('data-col'), btn.getAttribute('data-id'), btn.getAttribute('data-decision')); }
+    else if (act === 'manage') { openBooth(btn.getAttribute('data-id')); }
+    else if (act === 'remove-booth') { doRemoveBooth(btn.getAttribute('data-id')); }
+    else if (act === 'remove-photo') { doRemovePhoto(btn.getAttribute('data-id'), btn.getAttribute('data-url')); }
+    else if (act === 'remove-review') { doRemoveReview(btn.getAttribute('data-id'), btn.getAttribute('data-urls')); }
+    else if (act === 'roster-add') { doRosterAdd(); }
+    else if (act === 'roster-remove') { doRosterRemove(btn.getAttribute('data-email')); }
+    else if (act === 'csv') { doCsv(); }
+    else if (act === 'del-research') { doDelResearch(btn.getAttribute('data-id')); }
+  });
+
+  // --- Moderation actions (mirrors the loopback console's routes) -------
+  var APPROVED = 'APPROVED';
+  var REJECTED = 'REJECTED';
+  var previewBoothId = null; // the booth shown in the preview panel, if any
+
+  async function doModerate(col, id, decision) {
+    try {
+      var next = decision === 'approve' ? APPROVED : REJECTED;
+      if (col === 'edit_suggestions' && decision === 'approve') {
+        var sug = await db.collection('edit_suggestions').doc(id).get();
+        if (!sug.exists) { flash('No such suggestion.', true); return selectTab(col); }
+        var s = sug.data();
+        var updates = {};
+        if (s.priceBand != null) updates.priceBand = s.priceBand;
+        if (s.priceNote != null) updates.priceNote = s.priceNote;
+        if (s.features != null) updates.features = s.features;
+        if (s.closed) { updates.closed = true; updates.status = REJECTED; }
+        // No transactions in the browser SDK: the booth is written first,
+        // then the suggestion. If only the first write lands, the suggestion
+        // stays PENDING and re-applying it is harmless (same field values).
+        var boothRef = db.collection('booths').doc(s.boothId);
+        var boothSnap = await boothRef.get();
+        if (!boothSnap.exists) { flash('The booth this suggestion refers to no longer exists.', true); return selectTab(col); }
+        if (Object.keys(updates).length > 0) await boothRef.update(updates);
+        await sug.ref.update({ status: APPROVED });
+        var parts = [];
+        if (s.priceBand != null) parts.push('price band');
+        if (s.priceNote != null) parts.push('price note');
+        if (s.features != null) parts.push('features');
+        if (s.closed) parts.push('closure (booth removed from the map)');
+        flash('Applied ' + (parts.join(', ') || 'nothing') + ' to ' + s.boothId + ' and approved the suggestion.');
+      } else {
+        await db.collection(col).doc(id).update({ status: next });
+        var verb = decision === 'approve' ? 'Approved' : 'Rejected';
+        if (col === 'reports') { flash((decision === 'approve' ? 'Resolved' : 'Dismissed') + ' report ' + id + '.'); }
+        else if (col === 'booths') { flash(verb + ' booth ' + id + '.'); }
+        else { flash(verb + ' ' + (col === 'reviews' ? 'review' : 'suggestion') + ' ' + id + '.'); }
+      }
+      state.boothIdx = null;
+      selectTab(col);
+    } catch (err) { flash(errText(err), true); selectTab(col); }
+  }
+
+  async function doRemoveBooth(reportId) {
+    if (!confirm('Remove this booth from the public map? It becomes REJECTED and records closed: true. The booth stays in Firestore for future tooling.')) { return selectTab('reports'); }
+    try {
+      var reportRef = db.collection('reports').doc(reportId);
+      var report = await reportRef.get();
+      if (!report.exists) { flash('No such report.', true); return selectTab('reports'); }
+      var boothId = report.data().boothId;
+      await db.collection('booths').doc(boothId).update({ status: REJECTED, closed: true });
+      await reportRef.update({ status: APPROVED });
+      state.boothIdx = null;
+      flash('Removed booth ' + boothId + ' from the map and resolved the report.');
+      selectTab('reports');
+    } catch (err) { flash(errText(err), true); selectTab('reports'); }
+  }
+
+  // Storage delete, tolerant of an already-gone object (that counts as done).
+  async function deleteObject(url) {
+    try {
+      await storage.refFromURL(url).delete();
+    } catch (err) {
+      if (String(err && err.code) !== 'storage/object-not-found') throw err;
+    }
+  }
+
+  // --- Booth preview (read-only + per-photo / per-review removal) ------
+  async function openBooth(id) {
+    try {
+      var snap = await db.collection('booths').doc(id).get();
+      if (!snap.exists) { flash('No such booth.', true); return; }
+      previewBoothId = id;
+      var b = snap.data();
+      var photos = Array.isArray(b.photos) ? b.photos : [];
+      var reviews = await db.collection('reviews').where('boothId', '==', id).get();
+
+      var photoHtml = '<div class="row"><span class="label">Photos</span><div>';
+      if (photos.length) {
+        photos.forEach(function (u) {
+          photoHtml += '<div class="photowrap"><img class="thumb" src="' + esc(u) + '" alt="booth photo">' +
+            '<button type="button" class="reject" data-act="remove-photo" data-id="' + esc(id) +
+            '" data-url="' + esc(u) + '">Remove</button></div>';
+        });
+      } else { photoHtml += '<span class="empty">No photos</span>'; }
+      photoHtml += '</div></div>';
+
+      var reviewHtml = '';
+      if (reviews.size) {
+        reviewHtml = '<h2>Reviews</h2>';
+        reviews.forEach(function (d) {
+          var r = d.data();
+          var urls = Array.isArray(r.photos) ? r.photos : [];
+          reviewHtml += '<div class="card"><div class="row"><span class="label">' +
+            '♥'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 0))) + '</span> <span class="chip">' + esc(r.status || '') + '</span></div>' +
+            '<div class="row">"' + esc(r.text) + '"</div>' +
+            (urls.length ? '<div class="row">' + urls.map(function (u) {
+              return '<a href="' + esc(u) + '" target="_blank" rel="noreferrer"><img class="thumb" src="' + esc(u) + '" alt="review photo"></a>';
+            }).join('') + '</div>' : '') +
+            '<div style="margin-top:8px"><button type="button" class="reject" data-act="remove-review" data-id="' + esc(d.id) +
+            '" data-urls="' + esc(JSON.stringify(urls)) + '">Remove review</button></div></div>';
+        });
+      } else { reviewHtml = '<h2>Reviews</h2><p class="empty">No reviews yet.</p>'; }
+
+      $('content').innerHTML =
+        '<p class="note">Preview of ' + esc(b.name) + '. ' +
+        '<button type="button" class="ghost" data-act="refresh" style="padding:2px 14px;min-height:0">Back to queue</button></p>' +
+        boothCardHtml(id, b) + photoHtml + reviewHtml;
+    } catch (err) { flash(errText(err), true); }
+  }
+
+  async function doRemovePhoto(boothId, url) {
+    if (!confirm('Delete this photo? The object is removed from Storage and dropped from the booth.')) { return openBooth(boothId); }
+    try {
+      await deleteObject(url);
+      await db.collection('booths').doc(boothId).update({
+        photos: firebase.firestore.FieldValue.arrayRemove(url),
+      });
+      state.boothIdx = null;
+      flash('Photo removed.');
+      openBooth(boothId);
+    } catch (err) { flash(errText(err), true); }
+  }
+
+  async function doRemoveReview(reviewId, urlsJson) {
+    if (!confirm('Delete this review? Its photos (if any) go with it.')) { return; }
+    var urls = [];
+    try { urls = JSON.parse(urlsJson || '[]'); } catch (e) { urls = []; }
+    try {
+      for (var i = 0; i < urls.length; i += 1) { await deleteObject(urls[i]); }
+      await db.collection('reviews').doc(reviewId).delete();
+      flash('Review removed.');
+      if (previewBoothId) { openBooth(previewBoothId); } else { selectTab(state.tab); }
+    } catch (err) { flash(errText(err), true); }
+  }
+
+  // --- Team (keeper roster) ----------------------------------------------
+  async function renderTeam() {
+    try {
+      var snap = await db.doc(ROSTER_DOC).get();
+      var emails = (snap.exists && snap.data().emails) ? snap.data().emails : [];
+      state.roster = emails;
+      var chips = '<span class="chip">' + esc(OWNER_EMAIL) + ' &middot; owner (pinned in the rules)</span>';
+      emails.forEach(function (e) {
+        chips += '<span class="chip">' + esc(e) +
+          (e !== OWNER_EMAIL
+            ? ' <button type="button" class="ghost" data-act="roster-remove" data-email="' + esc(e) +
+              '" style="padding:0 10px;min-height:0;font-size:.8rem">Remove</button>'
+            : '') +
+          '</span>';
+      });
+      $('content').innerHTML =
+        '<h2>Boothkeepers</h2>' +
+        '<div class="keeperlist">' + chips + '</div>' +
+        '<div class="keeperlist"><input type="email" id="new-keeper" placeholder="someone@gmail.com" aria-label="New keeper email">' +
+        ' <button type="button" class="approve" data-act="roster-add">Add keeper</button></div>' +
+        '<div class="ok"><p>Adding someone here gives their verified Google account full moderation powers ' +
+        '(approve, reject, apply edits, remove content) - the security rules read this list on every request. ' +
+        'Only keepers can edit this list, the owner is pinned in the rules themselves, and the roster holds at most 10.</p></div>' +
+        '<p class="note">This list is the whole of moderation authority. Ask each keeper to use two-factor ' +
+        'authentication on their Google account.</p>';
+    } catch (err) { $('content').innerHTML = '<p class="empty">' + esc(errText(err)) + '</p>'; }
+  }
+
+  async function doRosterAdd() {
+    var input = $('new-keeper');
+    var email = (input.value || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { flash('That does not look like an email address.', true); return; }
+    if (email === OWNER_EMAIL) { flash('The owner is pinned in the rules already - no need to add them.', true); return; }
+    try {
+      var ref = db.doc(ROSTER_DOC);
+      var snap = await ref.get();
+      var emails = (snap.exists && snap.data().emails) ? snap.data().emails : [];
+      if (emails.indexOf(email) >= 0) { flash('Already on the list.', true); return; }
+      if (emails.length >= 10) { flash('The roster is full (max 10).', true); return; }
+      if (snap.exists) { await ref.update({ emails: firebase.firestore.FieldValue.arrayUnion(email) }); }
+      else { await ref.set({ emails: [email] }); }
+      flash('Added ' + email + ' as a boothkeeper.');
+      renderTeam();
+    } catch (err) { flash(errText(err), true); }
+  }
+
+  async function doRosterRemove(email) {
+    if (!confirm('Remove ' + email + ' from the keeper list? They lose moderation powers immediately.')) { return; }
+    try {
+      await db.doc(ROSTER_DOC).update({ emails: firebase.firestore.FieldValue.arrayRemove(email) });
+      flash('Removed ' + email + '.');
+      renderTeam();
+    } catch (err) { flash(errText(err), true); }
+  }
+
+  // --- Research tab (ported from the loopback console) --------------------
+  // The numbers settle the four pre-registered questions; the measurement
+  // rules (feature % excludes "none", Q10 share excludes "wouldn't travel")
+  // are deliberate - see docs/research/boothie-survey.md.
+  var RESEARCH_LABELS = {
+    q1_phone: { iphone: 'iPhone', android: 'Android', other: 'Something else', none: 'No smartphone' },
+    q2_age: { '13-15': '13 to 15', '16-17': '16 or 17', '18-21': '18 to 21', '22-25': '22 to 25', '26plus': '26 or over', pnts: 'Prefer not to say' },
+    q3_last: { week: 'Last week', month: 'Last month', '3months': 'Last 3 months', year: 'Last year', longer: 'Longer ago', never: 'Never' },
+    q4_found: { walked: 'Walked past it', friend: 'A friend showed me', google: 'Google search', social: 'TikTok / Instagram', event: 'At an event or venue', couldnt: "Couldn't find one", neverlooked: 'Never looked' },
+    q5_known: { none: 'None', one: 'One', '2-3': 'Two or three', '4plus': 'Four or more', neverthought: 'Never thought about it' },
+    q6_intent: { 1: 'Definitely would', 2: 'Probably would', 3: 'Not sure', 4: 'Probably not', 5: 'Definitely not' },
+    q8_features: { find_near: 'Find booths near me', photos: 'Photos of each booth', price: 'Price per strip', favourites: 'Favourites', review: 'Reviews', open_now: 'Open right now', share: 'Share with a friend', directions: 'Directions', none: 'None of these' },
+    q9_add: { yes: 'Yes', maybe: 'Maybe, if quick', no: 'No', nouse: "Doesn't use booths", unsure: "Wouldn't know how to check" },
+    q10_travel: { passing: 'Only passing anyway', '15m': 'Up to 15 minutes', '30m': 'Up to 30 minutes', '1h': 'Up to an hour', dayout: 'As far as it takes', none: "Wouldn't travel for one" }
+  };
+  var YOUNG_AGES = ['13-15', '16-17', '18-21', '22-25'];
+  var CSV_COLUMNS = ['createdAt', 'formVersion', 'q1_phone', 'q2_age', 'q3_last', 'q4_found', 'q5_known', 'q6_intent', 'q7_offput', 'q8_features', 'q9_add', 'q10_travel'];
+
+  function researchLabel(field, value) {
+    var labels = RESEARCH_LABELS[field] || {};
+    return labels[String(value)] != null ? labels[String(value)] : String(value == null ? '' : value);
+  }
+  function share(n, total) { return total ? Math.round((n / total) * 100) : 0; }
+
+  function tally(docs, field) {
+    var counts = {};
+    docs.forEach(function (d) {
+      var v = d[field];
+      if (v == null) return;
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function distCard(title, field, docs, hint) {
+    var counts = tally(docs, field);
+    var keys = Object.keys(counts);
+    var total = keys.reduce(function (a, k) { return a + counts[k]; }, 0);
+    var order = Object.keys(RESEARCH_LABELS[field] || {});
+    keys.sort(function (a, b) { return order.indexOf(String(a)) - order.indexOf(String(b)); });
+    var rows = keys.map(function (value) {
+      var p = share(counts[value], total);
+      return '<div class="dist"><div class="row"><span>' + esc(researchLabel(field, value)) + '</span><span>' +
+        counts[value] + ' &middot; ' + p + '%</span></div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+    }).join('');
+    return '<div class="card"><div class="row"><span class="label">' + esc(title) + '</span>' +
+      (hint ? ' <span class="chip">' + esc(hint) + '</span>' : '') + '</div>' +
+      (rows || '<div class="row empty">No answers yet</div>') + '</div>';
+  }
+
+  function featureCard(docs) {
+    var counts = {};
+    var none = 0;
+    docs.forEach(function (d) {
+      var picked = Array.isArray(d.q8_features) ? d.q8_features : [];
+      if (picked.indexOf('none') >= 0) { none += 1; return; }
+      picked.forEach(function (f) { counts[f] = (counts[f] || 0) + 1; });
+    });
+    var answered = docs.length - none;
+    var order = Object.keys(RESEARCH_LABELS.q8_features).filter(function (f) { return f !== 'none'; });
+    var rows = order.map(function (f) {
+      var p = share(counts[f] || 0, answered);
+      return '<div class="dist"><div class="row"><span>' + esc(researchLabel('q8_features', f)) + '</span><span>' + p + '%</span></div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+    }).join('');
+    var noneRow = none
+      ? '<div class="dist"><div class="row"><span>' + esc(researchLabel('q8_features', 'none')) + '</span><span>' +
+        none + ' &middot; ' + share(none, docs.length) + '%</span></div><div class="bar"><i style="width:' + share(none, docs.length) + '%"></i></div></div>'
+      : '';
+    return '<div class="card"><div class="row"><span class="label">Which features people would use</span>' +
+      ' <span class="chip">% of responses that picked at least one, up to 3 picks each</span></div>' +
+      (answered ? rows : (none ? '' : '<div class="row empty">No answers yet</div>')) + noneRow + '</div>';
+  }
+
+  function researchSummary(docs) {
+    var young = docs.filter(function (d) { return YOUNG_AGES.indexOf(d.q2_age) >= 0; });
+    var iPhoneYoung = young.filter(function (d) { return d.q1_phone === 'iphone'; }).length;
+    var iPhoneShare = share(iPhoneYoung, young.length);
+    var travelAnswered = docs.filter(function (d) { return d.q10_travel && d.q10_travel !== 'none'; });
+    var travelling = travelAnswered.filter(function (d) { return d.q10_travel === 'passing' || d.q10_travel === '15m'; }).length;
+    var localShare = share(travelling, travelAnswered.length);
+    var noTravel = docs.filter(function (d) { return d.q10_travel === 'none'; }).length;
+    var keen = docs.filter(function (d) { return Number(d.q6_intent) === 1 || Number(d.q6_intent) === 2; }).length;
+
+    var verdict = 'No 13 to 25 answers yet, so nothing to read into.';
+    if (young.length) {
+      if (iPhoneShare < 50) verdict = 'Under 50% iPhone among 13 to 25s: Android-first is the right call.';
+      else if (iPhoneShare <= 60) verdict = 'Matches the national split: the platform is not the constraint.';
+      else verdict = 'Over 60% iPhone: the port has a case, if Q6 is strong too.';
+    }
+
+    return '<div class="stats">' +
+      '<div class="stat"><b>' + docs.length + '</b><span>responses</span></div>' +
+      '<div class="stat"><b>' + young.length + '</b><span>aged 13 to 25 (' + share(young.length, docs.length) + '%)</span></div>' +
+      '<div class="stat"><b>' + iPhoneShare + '%</b><span>iPhone among 13 to 25s</span></div>' +
+      '<div class="stat"><b>' + localShare + '%</b><span>only local travel (Q10)</span></div>' +
+      '<div class="stat"><b>' + share(keen, docs.length) + '%</b><span>definitely or probably would (Q6)</span></div>' +
+      '</div><p class="note">' + esc(verdict) + '</p>' +
+      (noTravel ? '<p class="note">' + noTravel + ' of ' + docs.length + ' said they would not travel for a booth at all, so they are left out of the Q10 share.</p>' : '');
+  }
+
+  function researchTable(docs) {
+    var rows = docs.slice(0, 100).map(function (d) {
+      return '<tr><td>' + esc(String(d.createdAt == null ? '' : d.createdAt).slice(0, 10)) + '</td>' +
+        '<td>' + esc(researchLabel('q1_phone', d.q1_phone)) + '</td>' +
+        '<td>' + esc(researchLabel('q2_age', d.q2_age)) + '</td>' +
+        '<td>' + esc(researchLabel('q6_intent', d.q6_intent)) + '</td>' +
+        '<td>' + esc(researchLabel('q10_travel', d.q10_travel)) + '</td>' +
+        '<td>' + esc((Array.isArray(d.q8_features) ? d.q8_features : []).map(function (f) { return researchLabel('q8_features', f); }).join(', ')) + '</td>' +
+        '<td>' + esc(d.q7_offput == null ? '' : d.q7_offput) + '</td>' +
+        '<td><button type="button" class="ghost" data-act="del-research" data-id="' + esc(d._id) + '" style="padding:0 10px;min-height:0;font-size:.8rem">Delete</button></td></tr>';
+    }).join('');
+    return '<h2>Latest responses</h2><div class="card" style="overflow-x:auto"><table class="data">' +
+      '<thead><tr><th>Date</th><th>Phone</th><th>Age</th><th>Q6</th><th>Q10</th><th>Features</th><th>Q7 note</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+      (docs.length > 100 ? '<p class="note">Showing the newest 100 - the CSV has all of them.</p>' : '');
+  }
+
+  async function renderResearch() {
+    try {
+      var snap = await db.collection(RESEARCH_COLLECTION).orderBy('createdAt', 'desc').get();
+      var docs = [];
+      snap.forEach(function (d) { var v = d.data(); v._id = d.id; docs.push(v); });
+      state.researchDocs = docs;
+      if (!docs.length) {
+        $('content').innerHTML = '<p class="empty">No responses yet. The form is live at ' +
+          '<a href="https://boothieapp.co.uk/research/" target="_blank" rel="noreferrer">boothieapp.co.uk/research/</a>.</p>';
+        return;
+      }
+      $('content').innerHTML = researchSummary(docs) +
+        '<p class="row"><button type="button" class="ghost" data-act="csv">Download all ' + docs.length + ' as CSV</button></p>' +
+        '<div class="cols">' +
+        distCard('Which phone', 'q1_phone', docs) +
+        distCard('Age band', 'q2_age', docs) +
+        distCard('When they last used a booth', 'q3_last', docs) +
+        distCard('How they found the last one', 'q4_found', docs) +
+        distCard('Booths they know of nearby', 'q5_known', docs) +
+        distCard('Likelihood to try it', 'q6_intent', docs) +
+        featureCard(docs) +
+        distCard('Would they add a missing booth', 'q9_add', docs) +
+        distCard('How far they would travel', 'q10_travel', docs, 'decides what the map is for') +
+        '</div>' + researchTable(docs);
+    } catch (err) { $('content').innerHTML = '<p class="empty">' + esc(errText(err)) + '</p>'; }
+  }
+
+  function csvCell(value) {
+    var text = Array.isArray(value) ? value.join('|') : String(value == null ? '' : value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function doCsv() {
+    var docs = state.researchDocs || [];
+    var lines = docs.map(function (d) { return CSV_COLUMNS.map(function (c) { return csvCell(d[c]); }).join(','); });
+    var csv = [CSV_COLUMNS.join(',')].concat(lines).join('\n') + '\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'boothie-research.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+
+  async function doDelResearch(id) {
+    if (!confirm('Delete this survey response? It is only kept for the results log - be sure it is spam or a bad test doc.')) { return; }
+    try {
+      await db.collection(RESEARCH_COLLECTION).doc(id).delete();
+      flash('Response deleted.');
+      refreshCounts().catch(function () {});
+      renderResearch();
+    } catch (err) { flash(errText(err), true); }
+  }
+}
+</script>
+</body>
+</html>
