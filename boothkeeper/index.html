@@ -184,6 +184,16 @@ function flash(msg, bad) {
   window.scrollTo(0, 0);
 }
 
+// Count the docs a query matches. The vendored compat build may lack
+// Query.count (aggregate queries), so fall back to a snapshot read - the
+// queues are small by design, and this must never throw synchronously.
+function countOf(query) {
+  if (typeof query.count === 'function') {
+    return query.count().get().then(function (r) { return r.data().count; });
+  }
+  return query.get().then(function (s) { return s.size; });
+}
+
 // A friendly line for rule/network failures - never a raw stack.
 function errText(err) {
   var code = err && err.code ? String(err.code) : '';
@@ -229,6 +239,9 @@ if (!configured) {
   auth.getRedirectResult().catch(function (e) { $('signin-error').textContent = errText(e); });
 
   auth.onAuthStateChanged(function (user) {
+    // A throw inside this callback used to strand the UI silently on the
+    // spinner; anything unexpected now surfaces as a visible message.
+    try {
     if (!user) { state.email = null; state.keeper = false; show('signin'); return; }
     state.email = user.email || '';
 
@@ -257,6 +270,10 @@ if (!configured) {
       if (String(err && err.code) === 'permission-denied') { grant(false); }
       else { grant(state.email === OWNER_EMAIL); flash(errText(err), true); }
     });
+    } catch (err) {
+      flash(errText(err), true);
+      show('signin');
+    }
   });
 
   // --- Tabs and counts ----------------------------------------------------
@@ -274,10 +291,13 @@ if (!configured) {
 
   function refreshCounts() {
     var jobs = Object.keys(QUEUES).map(function (col) {
-      return db.collection(col).where('status', '==', 'PENDING').count().get()
-        .then(function (r) { state.counts[col] = r.data().count; });
+      return countOf(db.collection(col).where('status', '==', 'PENDING'))
+        .then(function (n) { state.counts[col] = n; })
+        .catch(function () { state.counts[col] = null; });
     });
-    jobs.push(db.collection(RESEARCH_COLLECTION).count().get().then(function (r) { state.counts.research = r.data().count; }));
+    jobs.push(countOf(db.collection(RESEARCH_COLLECTION))
+      .then(function (n) { state.counts.research = n; })
+      .catch(function () { state.counts.research = null; }));
     return Promise.all(jobs).then(renderTabs);
   }
 
@@ -285,7 +305,9 @@ if (!configured) {
     state.tab = tab;
     renderTabs();
     $('content').innerHTML = '<p class="spinner">Loading…</p>';
-    refreshCounts().catch(function () {});
+    // The counts are decoration; a failure here must never stop the queue
+    // render below (a synchronous throw used to leave this spinner forever).
+    try { refreshCounts().catch(function () {}); } catch (e) { flash(errText(e), true); }
     if (tab === 'research') { renderResearch(); }
     else if (tab === 'team') { renderTeam(); }
     else { renderQueue(tab); }
