@@ -256,7 +256,7 @@ if (!configured) {
       }
       $('who').textContent = 'Signed in as ' + state.email + (state.email === OWNER_EMAIL ? ' (owner)' : ' (boothkeeper)');
       show('app');
-      selectTab(state.tab);
+      openFromHashOrTab();
     }
 
     // Is this account a keeper? Ask the rules: reading the roster doc is a
@@ -304,6 +304,10 @@ if (!configured) {
   function selectTab(tab) {
     state.tab = tab;
     renderTabs();
+    // Leaving a preview: drop #booth/<id> so a refresh returns to the queue.
+    if ((location.hash || '').indexOf('#booth/') === 0) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     $('content').innerHTML = '<p class="spinner">Loading…</p>';
     // The counts are decoration; a failure here must never stop the queue
     // render below (a synchronous throw used to leave this spinner forever).
@@ -316,6 +320,11 @@ if (!configured) {
   $('tabs').addEventListener('click', function (ev) {
     var btn = ev.target.closest('button[data-tab]');
     if (btn) selectTab(btn.getAttribute('data-tab'));
+  });
+
+  // A pasted or edited "#booth/<id>" in the address bar opens that preview.
+  window.addEventListener('hashchange', function () {
+    if (state.keeper) openFromHashOrTab();
   });
 
   // --- Queue rendering (mirrors tools/console/server.cjs) ----------------
@@ -374,20 +383,89 @@ if (!configured) {
       '" style="padding:2px 12px;min-height:0">' + esc(name || id) + '</button>';
   }
 
+  // Only PENDING items appear in the queues, so an APPROVED booth (the one a
+  // photo usually needs pruning from) would otherwise be unreachable: this
+  // searches every booth the rules let a keeper read - by id, name or city.
+  function boothLookupHtml() {
+    return '<div class="card"><div class="row"><span class="label">Find a booth</span>' +
+      ' <span class="chip">opens any booth, approved or not, to prune photos or reviews</span></div>' +
+      '<div class="row"><input type="search" id="booth-search" placeholder="booth id, name or city"' +
+      ' aria-label="Search booths by id, name or city" style="flex:1 1 auto">' +
+      ' <button type="button" class="ghost" data-act="booth-search">Search</button></div>' +
+      '<div id="booth-search-results" class="row empty">Try "manchester", "osm-" or a booth id.</div></div>';
+  }
+
+  async function doBoothSearch() {
+    var q = ($('booth-search').value || '').trim().toLowerCase();
+    var box = $('booth-search-results');
+    if (!q) { box.className = 'row empty'; box.textContent = 'Type something to search for.'; return; }
+    box.className = 'row empty';
+    box.textContent = 'Searching the catalogue...';
+    try {
+      var idx = await boothIndex(); // a keeper reads every booth, any status
+      var hits = [];
+      Object.keys(idx).forEach(function (id) {
+        var b = idx[id];
+        if (id.toLowerCase().indexOf(q) !== -1 ||
+            String(b.name || '').toLowerCase().indexOf(q) !== -1 ||
+            String(b.city || '').toLowerCase().indexOf(q) !== -1) { hits.push([id, b]); }
+      });
+      hits.sort(function (a, b) {
+        return String(a[1].name || '').localeCompare(String(b[1].name || ''));
+      });
+      if (!hits.length) {
+        box.className = 'row empty';
+        box.textContent = 'Nothing matching that.';
+        return;
+      }
+      var shown = hits.slice(0, 40);
+      box.className = '';
+      box.innerHTML = '<div class="row"><span class="label">' + hits.length + ' match' +
+        (hits.length === 1 ? '' : 'es') +
+        (hits.length > shown.length ? ', first ' + shown.length + ' shown' : '') + '</span></div>' +
+        shown.map(function (h) {
+          var photos = Array.isArray(h[1].photos) ? h[1].photos.length : 0;
+          return '<div class="row">' + boothLink(h[0], h[1].name || h[0]) +
+            ' <span class="chip">' + esc(h[1].status || '') + '</span>' +
+            ' <span class="chip">' + esc(h[1].city || '') + '</span>' +
+            (photos ? ' <span class="chip">' + photos + ' photo' + (photos === 1 ? '' : 's') + '</span>' : '') +
+            '</div>';
+        }).join('');
+    } catch (err) {
+      box.className = 'row warn';
+      box.textContent = errText(err);
+    }
+  }
+
+  // A booth preview can be pasted as a link: #booth/<id>. Handy when a report
+  // names a booth, and it survives a refresh of the page.
+  function boothIdFromHash() {
+    var m = /^#booth\/(.+)$/.exec(location.hash || '');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function openFromHashOrTab() {
+    var id = boothIdFromHash();
+    if (id) { openBooth(id); } else { selectTab(state.tab); }
+  }
+
   async function renderQueue(col) {
     try {
       var snap = await db.collection(col).where('status', '==', 'PENDING').get();
       var idx = col === 'booths' ? {} : await boothIndex();
+      var lookup = col === 'booths' ? boothLookupHtml() : '';
       if (!snap.size) {
-        $('content').innerHTML = queueNote(col) + '<p class="empty">All clear - nothing waiting here 🎀</p>';
+        $('content').innerHTML = queueNote(col) + lookup +
+          '<p class="empty">All clear - nothing waiting here 🎀</p>';
         return;
       }
-      var html = queueNote(col);
+      var html = queueNote(col) + lookup;
       snap.forEach(function (d) {
         var v = d.data();
         if (col === 'booths') {
           html += boothCardHtml(d.id, v) +
-            '<div style="margin:-6px 0 12px">' + moderateButtons('booths', d.id, { approve: 'Approve', reject: 'Reject' }) + '</div>';
+            '<div style="margin:-6px 0 12px">' + boothLink(d.id, 'Preview & photo') + ' ' +
+            moderateButtons('booths', d.id, { approve: 'Approve', reject: 'Reject' }) + '</div>';
         } else if (col === 'reviews') {
           html += '<div class="card"><div class="row"><span class="label">' +
             '♥'.repeat(Math.max(1, Math.min(5, Number(v.rating) || 0))) + '</span> on ' +
@@ -438,6 +516,11 @@ if (!configured) {
     var act = btn.getAttribute('data-act');
     btn.disabled = true;
     if (act === 'refresh') { state.boothIdx = null; selectTab(state.tab); return; }
+    if (act === 'booth-search') {
+      // A search re-renders only its own results, so put the button back.
+      doBoothSearch().then(function () { btn.disabled = false; });
+      return;
+    }
     if (act === 'moderate') { doModerate(btn.getAttribute('data-col'), btn.getAttribute('data-id'), btn.getAttribute('data-decision')); }
     else if (act === 'manage') { openBooth(btn.getAttribute('data-id')); }
     else if (act === 'remove-booth') { doRemoveBooth(btn.getAttribute('data-id')); }
@@ -447,6 +530,14 @@ if (!configured) {
     else if (act === 'roster-remove') { doRosterRemove(btn.getAttribute('data-email')); }
     else if (act === 'csv') { doCsv(); }
     else if (act === 'del-research') { doDelResearch(btn.getAttribute('data-id')); }
+  });
+
+  // Enter in the booth-search box runs the search, like a form would.
+  $('content').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'booth-search') {
+      ev.preventDefault();
+      doBoothSearch();
+    }
   });
 
   // --- Moderation actions (mirrors the loopback console's routes) -------
@@ -520,8 +611,11 @@ if (!configured) {
   async function openBooth(id) {
     try {
       var snap = await db.collection('booths').doc(id).get();
-      if (!snap.exists) { flash('No such booth.', true); return; }
+      if (!snap.exists) { flash('No such booth.', true); selectTab(state.tab); return; }
       previewBoothId = id;
+      // Mirror the preview in the address bar so the view can be shared or
+      // refreshed (history.replaceState: no hashchange event, no backlog).
+      history.replaceState(null, '', '#booth/' + encodeURIComponent(id));
       var b = snap.data();
       var photos = Array.isArray(b.photos) ? b.photos : [];
       var reviews = await db.collection('reviews').where('boothId', '==', id).get();
@@ -556,6 +650,8 @@ if (!configured) {
       $('content').innerHTML =
         '<p class="note">Preview of ' + esc(b.name) + '. ' +
         '<button type="button" class="ghost" data-act="refresh" style="padding:2px 14px;min-height:0">Back to queue</button></p>' +
+        '<p class="note"><strong>Remove</strong> deletes for good - the photo file and the entry. ' +
+        'Approve/Reject only decides who can see it; nothing is ever deleted by that.</p>' +
         boothCardHtml(id, b) + photoHtml + reviewHtml;
     } catch (err) { flash(errText(err), true); }
   }
