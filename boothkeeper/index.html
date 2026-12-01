@@ -364,11 +364,20 @@ if (!configured) {
       '</div>';
   }
 
+  // A booth written by tools/seed-dev-booths.mjs carries the dev-sample- id
+  // prefix or devSeed: true. Approving one of those is exactly how fake booths
+  // ended up on the live map (1 Dec 2026), so say so in words, not colour.
+  function devChipHtml(id, b) {
+    var dev = String(id).indexOf('dev-sample-') === 0 || (b && b.devSeed === true);
+    return dev ? ' <span class="chip">DEV SEED - not real content</span>' : '';
+  }
+
   function boothCardHtml(id, b) {
     return '<div class="card">' +
       '<div class="row"><span class="label">' + esc(b.name) + '</span> <span class="chip">' + esc(pretty(b.type)) + '</span>' +
       (b.status ? ' <span class="chip">' + esc(b.status) + '</span>' : '') +
-      (b.closed ? ' <span class="chip">closed</span>' : '') + '</div>' +
+      (b.closed ? ' <span class="chip">closed</span>' : '') +
+      devChipHtml(id, b) + '</div>' +
       '<div class="row"><span class="label">Where:</span> ' + esc(b.address) + ', ' + esc(b.city) + ' - ' + mapsLink(b.latitude, b.longitude) + '</div>' +
       '<div class="row"><span class="label">Price:</span> ' + esc(pretty(b.priceBand)) + (b.priceNote ? ' - <em>' + esc(b.priceNote) + '</em>' : '') + '</div>' +
       '<div class="row"><span class="label">Features:</span>' +
@@ -429,7 +438,7 @@ if (!configured) {
             ' <span class="chip">' + esc(h[1].status || '') + '</span>' +
             ' <span class="chip">' + esc(h[1].city || '') + '</span>' +
             (photos ? ' <span class="chip">' + photos + ' photo' + (photos === 1 ? '' : 's') + '</span>' : '') +
-            '</div>';
+            devChipHtml(h[0], h[1]) + '</div>';
         }).join('');
     } catch (err) {
       box.className = 'row warn';
