@@ -6,16 +6,29 @@
 <title>Help us build Boothie — a 90-second survey</title>
 <meta name="description" content="Ten quick questions about photobooths, to decide what Boothie should be. Anonymous, no sign-up.">
 <meta name="robots" content="noindex">
-<link rel="canonical" href="https://boothieapp.co.uk/research/">
 <meta name="theme-color" content="#e98298">
-<link rel="stylesheet" href="../assets/legal.css?v=20261127b">
+<!-- No canonical here: this page is noindex, and pointing a crawler at itself
+     contradicts that. (The noindex stays so the survey never appears in search.) -->
+<!-- Brand artwork for tabs and home screens: tools/make-site-assets.ps1. -->
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:title" content="Help us build Boothie — a 90-second survey">
+<meta property="og:description" content="Ten quick questions about photobooths, to decide what Boothie should be. Anonymous, no sign-up.">
+<meta property="og:url" content="https://boothieapp.co.uk/research/">
+<meta property="og:image" content="https://boothieapp.co.uk/assets/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/legal.css?v=20261202b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
   <header class="site-header">
     <a class="wordmark" href="../">Boothie</a>
-    <nav class="site-nav" aria-label="Site pages">
+    <nav class="site-nav" aria-label="Legal pages">
       <a href="../privacy/">Privacy</a>
       <a href="../terms/">Terms</a>
       <a href="../delete-account/">Delete account</a>
@@ -29,8 +42,9 @@
 
   <section>
     <p><strong>Your answers are anonymous</strong> and are only used to decide what to build.
-    Every question is a single tap except one optional comment box, and there's nothing to
-    sign up to: no name, no email, no account.</p>
+    Eight questions are a single tap, one lets you tick one to three (or “None of these”),
+    and one is an optional comment box. There's nothing to sign up to: no name, no email,
+    no account.</p>
   </section>
 
   <div class="todo" id="not-ready" hidden>
@@ -38,7 +52,13 @@
     This build has no Firestore web API key, so answers can't be sent yet.
   </div>
 
-  <form id="survey" action="#" method="post">
+  <form id="survey" action="#" method="post" autocomplete="off">
+    <!-- How far along you are. Nine, not ten: the comment box is optional.
+         Updated in place, stored nowhere (see the note in legal.css). -->
+    <p class="progress" id="progress">
+      <span class="dots" id="progress-dots" aria-hidden="true"></span>
+      <span id="progress-text">Answered 0 of 9</span>
+    </p>
     <section>
       <h2>About you</h2>
 
@@ -135,8 +155,13 @@
     <section>
       <h2>Features</h2>
 
-      <fieldset>
-        <legend><span class="q-num">8</span> Which of these would you actually use? <span class="note">Pick up to three.</span></legend>
+      <!-- Q8 has no HTML `required`: on a checkbox it means "this box must be
+           ticked", not "at least one of them". So the requirement is said in the
+           legend (plain text a screen reader reads as part of the group's name)
+           and enforced in JS. aria-required is deliberately NOT used: axe rejects
+           it on a group, so it would have been a broken promise, not a label. -->
+      <fieldset aria-describedby="q8_hint">
+        <legend><span class="q-num">8</span> Which of these would you actually use? <span class="note">Required — pick one to three, or “None of these”.</span></legend>
         <div class="opts">
           <label class="opt"><input type="checkbox" name="q8_features" value="find_near"><span>Finding booths near me</span></label>
           <label class="opt"><input type="checkbox" name="q8_features" value="photos"><span>Seeing photos of each booth</span></label>
@@ -182,6 +207,8 @@
       </div>
 
       <button class="button" type="submit" id="send">Send answers</button>
+      <!-- The count again, where it is actually useful: right before sending. -->
+      <p class="note" id="send-count" role="status"></p>
       <p class="note" id="status" role="status" aria-live="polite"></p>
       <noscript><p class="note">This survey needs JavaScript to send your answers.</p></noscript>
     </section>
@@ -189,8 +216,9 @@
 
   <section id="done" hidden tabindex="-1">
     <h2>Thank you</h2>
-    <p>That's genuinely useful. Answers like these decide what gets built first, so thank you for the two minutes.</p>
+    <p>That's genuinely useful. Answers like these decide what gets built first — so thank you for the 90 seconds.</p>
     <p class="note">Nothing else to do. You can close this page.</p>
+    <p><a class="button" href="../">Back to Boothie</a></p>
   </section>
 
   <footer>
@@ -252,6 +280,11 @@
   // three-pick cap (otherwise a non-user could not pick it at all).
   var noneBox = form.querySelector('#q8_none');
   var interacted = false;
+  // Q8 cannot be marked `required` in HTML: on a checkbox that means "this box
+  // must be ticked", not "at least one of them", so the group is gated here in
+  // JS and said in plain words in the legend (see the note above the fieldset).
+  // One string, used by the hint and the gate, so the words never drift apart.
+  var PICK_MSG = 'Pick one to three, or tick “None of these”.';
 
   function chosenFeatures() {
     if (noneBox.checked) return 0;
@@ -273,7 +306,7 @@
     } else if (picked >= 3) {
       hint.textContent = 'That’s three. Untick one to pick a different one.';
     } else if (picked === 0) {
-      hint.textContent = 'Pick up to three.';
+      hint.textContent = PICK_MSG;
     } else {
       hint.textContent = 'Picked ' + picked + ' of 3.';
     }
@@ -294,6 +327,68 @@
     });
   });
   refreshFeatures();
+
+  // --- progress meter ----------------------------------------------------
+  // Nine of the ten questions need an answer (the comment box is optional), so
+  // that is what the pill counts. Each dot belongs to one question, so skipping
+  // Q1 leaves the first dot empty rather than lighting a dot anyway. The state is
+  // read from the live controls, which means a form restored by browser
+  // back/forward reports itself correctly too. NOTHING is stored: no localStorage,
+  // no sessionStorage, no cookie - this page keeps nothing on the device, and the
+  // published privacy policy says so.
+  var COUNTED = ['q1_phone', 'q2_age', 'q3_last', 'q4_found', 'q5_known',
+                 'q6_intent', 'q8_features', 'q9_add', 'q10_travel'];
+  var dots = document.getElementById('progress-dots');
+  var progressText = document.getElementById('progress-text');
+  var sendCount = document.getElementById('send-count');
+
+  function answeredCount() {
+    var n = 0;
+    COUNTED.forEach(function (name) {
+      var dot = dots.querySelector('[data-q="' + name + '"]');
+      var answered = Boolean(form.querySelector('input[name="' + name + '"]:checked'));
+      if (dot) dot.classList.toggle('done', answered);
+      if (answered) n++;
+    });
+    return n;
+  }
+
+  function refreshProgress() {
+    var n = answeredCount();
+    progressText.textContent = 'Answered ' + n + ' of ' + COUNTED.length;
+    // The same number by the send button, where it earns its place: pressing send
+    // with two left should not be a surprise. (The gate below still names Q8 when
+    // that is the group that is empty.)
+    sendCount.textContent = n === COUNTED.length
+      ? 'All answered — thank you.'
+      : (COUNTED.length - n) + ' still to answer';
+  }
+
+  COUNTED.forEach(function (name) {
+    var dot = document.createElement('i');
+    dot.setAttribute('data-q', name);
+    dots.appendChild(dot);
+  });
+  // One listener for the whole form: radios and checkboxes both fire `change`.
+  form.addEventListener('change', refreshProgress);
+  refreshProgress();
+
+  // --- don't lose answers silently ---------------------------------------
+  // A mis-tapped reload used to throw a half-finished form away with no warning.
+  // The prompt only appears when something has actually been picked (an empty
+  // form is nothing to lose) and never once the answers are safely sent. This is
+  // a browser prompt, not storage - nothing is written to the device.
+  var sent = false;
+
+  function isDirty() {
+    return answeredCount() > 0 || note.value.trim().length > 0 || hp.value.length > 0;
+  }
+
+  window.addEventListener('beforeunload', function (event) {
+    if (sent || form.hidden || !isDirty()) return;
+    event.preventDefault();   // the modern way to ask to stay
+    event.returnValue = '';   // older browsers
+  });
 
   // --- payload -----------------------------------------------------------
   function picked(name) {
@@ -361,7 +456,9 @@
     }
 
     if (boxes.filter(function (b) { return b.checked; }).length === 0) {
-      hint.textContent = 'Pick at least one.';
+      // Q8 has no HTML `required` (see PICK_MSG), so it is gated here: say the
+      // words the legend already says, and put the cursor on the first box.
+      hint.textContent = PICK_MSG;
       boxes[0].focus();
       return;
     }
@@ -386,6 +483,8 @@
             throw error;
           });
         }
+        // Answers are on the server: stop the unload prompt from asking to stay.
+        sent = true;
         form.hidden = true;
         done.hidden = false;
         done.focus();

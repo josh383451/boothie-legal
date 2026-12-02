@@ -5,30 +5,49 @@
    ignored so every visitor sees the cream/coral pastel brand. The app keeps its
    tuned dark theme; this small site does not. */
 
-/* Brand fonts, copied from app/src/main/res/font/ so the site needs no
-   third-party font CDN (the privacy policy promises exactly that).
-   font-display: swap keeps text visible while the fonts load. */
+/* Brand fonts, self-hosted so the site needs no third-party font CDN (the
+   privacy policy promises exactly that). font-display: swap keeps text visible
+   while the fonts load.
+
+   These are SUBSETS built by tools/make-site-fonts.py from the app's brand
+   fonts in app/src/main/res/font — same typefaces, same letterforms, only the
+   characters the site can render (plus a safety set for future copy). That is
+   ~132 KB of woff2 instead of ~663 KB of full TTFs, which matters because this
+   is a phone-first audience on a data plan. The .ttf stays as a second src for
+   any browser without woff2 (a decade-old baseline); never edit the font files
+   by hand — rebuild them and this stylesheet will still name the same files.
+
+   Fraunces declares 400-700 because that is the wght range the subset keeps.
+   opsz stays a live axis: browsers move it with font size (font-optical-sizing
+   defaults to auto), so pinning it would flatten the big headings' letterforms. */
 @font-face {
   font-family: "Fraunces";
-  src: url("fonts/Fraunces-Variable.ttf") format("truetype");
-  font-weight: 100 900;
+  src: url("fonts/Fraunces-Variable.woff2") format("woff2"),
+       url("fonts/Fraunces-Variable.ttf") format("truetype");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("fonts/Poppins-Regular.ttf") format("truetype");
+  src: url("fonts/Poppins-Regular.woff2") format("woff2"),
+       url("fonts/Poppins-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Poppins";
-  src: url("fonts/Poppins-Medium.ttf") format("truetype");
+  src: url("fonts/Poppins-Medium.woff2") format("woff2"),
+       url("fonts/Poppins-Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
+
+/* The two faces above the fold (Fraunces for the wordmark + h1, Poppins for the
+   body) are what a visitor waits on. A preload hint in each page's <head> pairs
+   with font-display: swap so text paints immediately and is never invisible. */
 
 :root {
   color-scheme: light; /* light-only: never let the UA paint dark controls */
@@ -96,9 +115,13 @@ main { max-width: 760px; margin: 0 auto; }
   gap: 12px 16px;
   margin-bottom: 28px;
 }
+/* Tap targets: WCAG 2.2 (2.5.8) asks for at least 44x44 CSS px on anything you
+   press, and the app holds itself to 48dp. Plain prose links are exempt (they
+   sit inside a line of text), but every pill, nav link and contents link below
+   is padded to clear 44. */
 .wordmark {
   display: inline-block;
-  padding: 6px 16px;
+  padding: 9px 16px;
   border: 2px solid var(--line);
   border-radius: 999px;
   background: var(--badge);
@@ -109,10 +132,25 @@ main { max-width: 760px; margin: 0 auto; }
   letter-spacing: 0.02em;
   text-decoration: none;
 }
-.site-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
-.site-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
-.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-.site-nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 15px; }
+/* Touch targets: a bare 15px inline link measures ~25px tall, under the 48dp
+   the app enforces everywhere. The padding is what makes the tap area, and the
+   blush pill is the hover affordance (the underline alone read as dead text). */
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-radius: 999px;
+}
+.site-nav a:hover { background: var(--pill); color: var(--text); }
+.site-nav a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--pill);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
 
 /* ---- Hero banner ------------------------------------------------------ */
 /* The brand banner (assets/boothie-banner.png; master artwork lives at
@@ -141,7 +179,46 @@ h2 { font-size: 22px; margin: 0 0 12px; font-weight: 500; }
 h3 { font-size: 18px; margin: 20px 0 6px; font-weight: 500; }
 
 .lede { margin: 0 0 8px; font-size: 18px; max-width: 40em; }
+.lede + .lede { margin-top: 10px; }   /* the hub runs two: product, then paperwork */
 .updated { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+
+/* Anchor jumps from a contents list must not tuck the heading under the
+   viewport edge; there is no sticky header, so a small gap is enough. */
+h2[id], h3[id] { scroll-margin-top: 16px; }
+
+/* ---- Contents list (long legal pages) -------------------------------- */
+/* Privacy is ~13 screenfuls on a phone, and someone exercising a data right
+   should not have to scroll the whole thing to find the section. A plain list
+   of links: no widget, no script, printable. */
+.toc {
+  background: var(--note);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  padding: 18px 22px;
+  margin: 0 0 24px;
+}
+.toc h2 { font-size: 18px; margin: 0 0 10px; }
+.toc ol {
+  margin: 0;
+  padding-left: 22px;
+  columns: 2;
+  column-gap: 28px;
+  font-size: 15px;
+}
+.toc li { margin: 0; break-inside: avoid; }
+.toc li + li { margin-top: 2px; }
+/* Block links so the whole line is tappable — see the 44px note by .wordmark. */
+.toc a {
+  display: block;
+  padding: 12px 0;
+  color: var(--link);
+  text-decoration: none;
+}
+.toc a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+@media (max-width: 640px) {
+  /* Two columns of narrow links are harder to tap than one longer list. */
+  .toc ol { columns: 1; }
+}
 
 /* ---- Cards ----------------------------------------------------------- */
 section {
@@ -240,6 +317,39 @@ tbody tr:last-child td { border-bottom: 0; }
 
 fieldset { border: 0; margin: 0 0 22px; padding: 0; }
 fieldset:last-of-type { margin-bottom: 0; }
+
+/* Progress: the survey is about seven screenfuls on a phone, so a visitor can
+   see how far along they are instead of guessing. It is plain text plus a row of
+   dots, updated in place - NO storage of any kind, so the privacy policy's
+   "this page stores nothing on your device" still holds. Deliberately NOT sticky:
+   a floating pill over a scrolling form covers the question it passes, and a
+   sticky meter that hides what you are reading is worse than no meter. The count
+   sits at the top of the form, and again by the send button (see #send-count),
+   which is the moment the number is actually useful. The dots are decoration
+   (aria-hidden); the count is 9 because the comment box is optional. */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0 0 18px;
+  padding: 9px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px var(--shadow);
+  font-size: 15px;
+  font-weight: 500;
+}
+.progress .dots { display: inline-flex; gap: 5px; }
+.progress .dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--line);
+  opacity: 0.22;
+}
+.progress .dots i.done { background: var(--primary); opacity: 1; }
 
 legend {
   max-width: 100%;
@@ -345,13 +455,17 @@ button { font: inherit; cursor: pointer; }
 .send .note { margin: 0; }
 
 /* ---- Page picker (index only) ---------------------------------------- */
+/* Four cards (privacy, terms, deletion, survey), so a phone gets one column and
+   anything wider gets an even 2x2 — a 3-column row would leave the survey
+   stranded alone on the second line. */
 .cards { display: grid; gap: 16px; grid-template-columns: 1fr; }
-@media (min-width: 780px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 620px) { .cards { grid-template-columns: 1fr 1fr; } }
 .card { display: block; color: inherit; text-decoration: none; }
 .card section { margin: 0; height: 100%; }
 .card h2 { margin-bottom: 6px; }
 .card p { margin: 0; color: var(--muted); font-size: 16px; }
 .card:hover h2, .card:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 2px; }
+.card:hover section { border-color: var(--primary); }
 .card:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 24px; }
 
 /* ---- Placeholder blocks (must be gone before publishing) ------------- */
@@ -372,14 +486,17 @@ footer {
   color: var(--muted);
 }
 footer p { margin: 0 0 8px; }
-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
-footer a { color: var(--muted); }
+footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; }
+footer a { color: var(--muted); padding: 12px 14px; border-radius: 999px; }
+footer a:hover { background: var(--pill); color: var(--text); }
 
 /* ---- Print ----------------------------------------------------------- */
 @media print {
   :root { --bg: #fff; --surface: #fff; --text: #000; --muted: #333; --line: #999; --shadow: transparent; }
   body { padding: 0; font-size: 11pt; }
-  .site-nav, footer nav, .skip, .button { display: none; }
+  .site-nav, footer nav, .skip, .button, .progress, #send-count { display: none; }
+  /* The contents list stays (it is useful on paper) but drops its tap padding. */
+  .toc a { padding: 1px 0; }
   section { box-shadow: none; border-radius: 0; break-inside: avoid; padding: 0 0 12px; border: 0; }
   a { color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; }
