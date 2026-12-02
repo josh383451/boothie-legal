@@ -5,28 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Boothie boothkeepers</title>
+<meta name="description" content="The Boothie moderation queue, in your browser. Sign-in is required and only works for accounts on the keeper list.">
+<meta name="theme-color" content="#e98298">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <style>
-  /* Self-hosted brand fonts — same files the legal pages use. */
-  @font-face { font-family: 'Fraunces'; src: url('../assets/fonts/Fraunces-Variable.ttf') format('truetype');
-    font-weight: 100 900; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Poppins'; src: url('../assets/fonts/Poppins-Regular.ttf') format('truetype');
+  /* Self-hosted brand fonts — same subsetted files the legal pages use, built by
+     tools/make-site-fonts.py (woff2 first, ttf as the fallback src). */
+  @font-face { font-family: 'Fraunces';
+    src: url('../assets/fonts/Fraunces-Variable.woff2') format('woff2'),
+         url('../assets/fonts/Fraunces-Variable.ttf') format('truetype');
+    font-weight: 400 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Poppins';
+    src: url('../assets/fonts/Poppins-Regular.woff2') format('woff2'),
+         url('../assets/fonts/Poppins-Regular.ttf') format('truetype');
     font-weight: 400; font-style: normal; font-display: swap; }
-  @font-face { font-family: 'Poppins'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype');
+  @font-face { font-family: 'Poppins';
+    src: url('../assets/fonts/Poppins-Medium.woff2') format('woff2'),
+         url('../assets/fonts/Poppins-Medium.ttf') format('truetype');
     font-weight: 500; font-style: normal; font-display: swap; }
   :root { --ink:#493D3B; --coral:#E98298; --pink:#F6C1CD; --blue:#A8CDE5; --cream:#FFF8F3; --muted:#6E5F5B;
+    --focus:#5F93B8;   /* deeper powder blue: 3:1 on warm cream, same token as legal.css */
     --font-body: 'Poppins', 'Segoe UI', sans-serif; --font-display: 'Fraunces', 'Segoe UI', serif; }
   body { font-family: var(--font-body); font-weight: 400; background: var(--cream); color: var(--ink); margin: 0 auto; max-width: 880px; padding: 24px; }
+  /* Keyboard focus must be visible in the brand, not the UA default ring — the
+     same 3px deeper-powder-blue outline legal.css uses. */
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Skip link: off the screen until focused, so a keyboard user can jump the
+     sign-in cards and land on the queue. */
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--pink); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 999px; padding: 10px 16px; text-decoration: none; }
+  .skip:focus { left: 12px; top: 12px; }
   h1, h2 { font-family: var(--font-display); font-weight: 600; }
   h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 32px; }
   .card { background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 16px 20px; margin: 12px 0; }
   .row { margin: 4px 0; } .label { font-weight: 500; }
   .chip { display: inline-block; background: var(--cream); border: 1px solid var(--ink); border-radius: 999px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: .85rem; }
   .warn { background: #FFF0F3; border-radius: 8px; padding: 8px 10px; }
-  img.thumb { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; margin: 4px; border: 1px solid var(--pink); cursor: pointer; vertical-align: top; }
+  img.thumb { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; margin: 4px; border: 1px solid var(--pink); cursor: pointer; vertical-align: top; }
   img.thumb:hover { border-color: var(--blue); opacity: .85; }
   .photowrap { display: inline-block; position: relative; margin: 4px; }
-  .photowrap button { position: absolute; top: 0; right: 0; padding: 2px 8px; font-size: .7rem; border-radius: 8px; }
-  button { font: inherit; font-weight: 500; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 22px; cursor: pointer; background: #fff; color: var(--ink); min-height: 44px; }
+  /* The Remove button sits ON the thumbnail, so it cannot be a 48dp pill without
+     covering the photo a keeper is meant to judge. 44px is the compromise: well
+     over the 24px WCAG minimum, and still leaves most of the image visible. */
+  .photowrap button { position: absolute; top: 0; right: 0; padding: 6px 12px; font-size: .8rem;
+    border-radius: 12px; min-height: 44px; min-width: 44px; }
+  button { font: inherit; font-weight: 500; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 22px; cursor: pointer; background: #fff; color: var(--ink); min-height: 48px; }
   button:hover { opacity: .9; }
   .approve { background: var(--coral); color: #3A2E2C; } .reject { background: var(--pink); }
   .ghost { background: var(--cream); }
@@ -63,6 +89,12 @@
   .topbar .who { font-size: .85rem; color: var(--muted); }
   .keeperlist { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
   .keeperlist .chip { font-size: .9rem; padding: 4px 12px; }
+  /* Compact pills: booth links in a search row, Refresh/Back, a chip's Remove,
+     a research row's Delete. They used to be inline-styled down to min-height:0,
+     which let them collapse to about 20px - under the 24px WCAG minimum. One class,
+     never below 30px, and the size lives in the stylesheet with the rest. */
+  .mini { min-height: 32px; padding: 4px 14px; }
+  .chip .mini { min-height: 30px; padding: 2px 12px; font-size: .8rem; }
   input[type=email] { font: inherit; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; background: #fff; }
   .spinner { color: var(--muted); font-style: italic; padding: 20px 4px; }
   .foot { margin-top: 36px; }
@@ -78,6 +110,8 @@
 <script src="../assets/firebase-storage-compat.js"></script>
 </head>
 <body>
+<a class="skip" href="#app">Skip to the queue</a>
+<main id="page">
 <h1>Boothie boothkeepers</h1>
 <p class="note">The moderation queue, in your browser. Everything people post lands here
 as PENDING first, and only keepers can see it — the security rules behind this page
@@ -110,24 +144,32 @@ deny every moderation action unless you are signed in with a keeper Google accou
     <span class="label">Not a boothkeeper</span>
     <p id="notkeeper-who">This account is not on the keeper list. Sign out to try a
     different account, or ask an existing keeper to add your email in the Team tab.</p>
+    <p class="note">If you're not part of the Boothie team, there is nothing here for you
+    to do or see - the page loads no listings, and the security rules refuse every action.
+    If a booth is wrong, closed or showing a bad photo, use <strong>Report a problem</strong>
+    on that booth's page in the app; a boothkeeper reviews it. The <a href="../privacy/">
+    privacy policy</a> says what we hold, and the <a href="../">site home</a> has the terms.</p>
   </div>
   <button id="notkeeper-signout" class="ghost" type="button">Sign out</button>
 </section>
 
-<main id="app" hidden>
+<div id="app" hidden>
   <div class="topbar">
     <span class="who" id="who"></span>
     <button id="signout" class="ghost" type="button">Sign out</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
   <div id="content"><p class="spinner">Loading…</p></div>
-</main>
+</div>
 
 <p class="note foot">Hosted as a static page (GitHub Pages) with no backend of its
 own: the Firebase security rules decide every read and write, and the keeper roster
 lives in <code>settings/boothkeepers</code>. The primary keeper is pinned in the
 rules, so an emptied roster can never lock Boothie out of its own moderation. The
 loopback Admin-SDK console remains the offline fallback and the one-off-script tool.</p>
+
+<p class="note foot"><a href="../">Boothie home</a> &middot;
+<a href="../privacy/">Privacy</a> &middot; <a href="../terms/">Terms</a></p>
 
 <script>
 'use strict';
@@ -388,8 +430,7 @@ if (!configured) {
   }
 
   function boothLink(id, name) {
-    return '<button type="button" class="ghost" data-act="manage" data-id="' + esc(id) +
-      '" style="padding:2px 12px;min-height:0">' + esc(name || id) + '</button>';
+    return '<button type="button" class="ghost mini" data-act="manage" data-id="' + esc(id) + '">' + esc(name || id) + '</button>';
   }
 
   // Only PENDING items appear in the queues, so an APPROVED booth (the one a
@@ -516,7 +557,7 @@ if (!configured) {
 
   function queueNote(col) {
     return '<p class="note">' + esc(QUEUES[col]) + ' - pending items only. ' +
-      '<button type="button" class="ghost" data-act="refresh" style="padding:2px 14px;min-height:0">Refresh</button></p>';
+      '<button type="button" class="ghost mini" data-act="refresh">Refresh</button></p>';
   }
 
   $('content').addEventListener('click', function (ev) {
@@ -658,7 +699,7 @@ if (!configured) {
 
       $('content').innerHTML =
         '<p class="note">Preview of ' + esc(b.name) + '. ' +
-        '<button type="button" class="ghost" data-act="refresh" style="padding:2px 14px;min-height:0">Back to queue</button></p>' +
+        '<button type="button" class="ghost mini" data-act="refresh">Back to queue</button></p>' +
         '<p class="note"><strong>Remove</strong> deletes for good - the photo file and the entry. ' +
         'Approve/Reject only decides who can see it; nothing is ever deleted by that.</p>' +
         boothCardHtml(id, b) + photoHtml + reviewHtml;
@@ -700,8 +741,7 @@ if (!configured) {
       emails.forEach(function (e) {
         chips += '<span class="chip">' + esc(e) +
           (e !== OWNER_EMAIL
-            ? ' <button type="button" class="ghost" data-act="roster-remove" data-email="' + esc(e) +
-              '" style="padding:0 10px;min-height:0;font-size:.8rem">Remove</button>'
+            ? ' <button type="button" class="ghost mini" data-act="roster-remove" data-email="' + esc(e) + '">Remove</button>'
             : '') +
           '</span>';
       });
@@ -854,7 +894,7 @@ if (!configured) {
         '<td>' + esc(researchLabel('q10_travel', d.q10_travel)) + '</td>' +
         '<td>' + esc((Array.isArray(d.q8_features) ? d.q8_features : []).map(function (f) { return researchLabel('q8_features', f); }).join(', ')) + '</td>' +
         '<td>' + esc(d.q7_offput == null ? '' : d.q7_offput) + '</td>' +
-        '<td><button type="button" class="ghost" data-act="del-research" data-id="' + esc(d._id) + '" style="padding:0 10px;min-height:0;font-size:.8rem">Delete</button></td></tr>';
+        '<td><button type="button" class="ghost mini" data-act="del-research" data-id="' + esc(d._id) + '">Delete</button></td></tr>';
     }).join('');
     return '<h2>Latest responses</h2><div class="card" style="overflow-x:auto"><table class="data">' +
       '<thead><tr><th>Date</th><th>Phone</th><th>Age</th><th>Q6</th><th>Q10</th><th>Features</th><th>Q7 note</th><th></th></tr></thead>' +
@@ -919,5 +959,6 @@ if (!configured) {
   }
 }
 </script>
+</main>
 </body>
 </html>
