@@ -537,6 +537,20 @@ section.plain {
    button stays the only coral thing on the page. */
 .cta { background: var(--pill); text-align: center; }
 .cta .button { margin: 4px 0 12px; }
+/* The app icon above the heading: a circle with the sticker outline, like a
+   launcher tile that has peeled onto the card. Pre-launch, this is where a
+   visitor first properly SEES the icon, so they can spot it in Play later.
+   96px sits inside the 44px floor comfortably; the file is 192px, so a
+   retina phone still gets a crisp mark. */
+.cta .appicon {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 6px 18px var(--shadow);
+}
 
 /* ---- Hub: legal pages as pill links ---------------------------------- */
 /* Privacy, terms and deletion are reachable from the header nav, this row and

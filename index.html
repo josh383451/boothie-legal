@@ -29,7 +29,7 @@
 <!-- ?v= busts the browser's cached copy so a change is visible on the next
      reload (GitHub Pages serves the CSS with a 10-minute max-age). Bumped with
      every legal.css change; the subsetted fonts keep their existing names. -->
-<link rel="stylesheet" href="assets/legal.css?v=20261203a">
+<link rel="stylesheet" href="assets/legal.css?v=20261203b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -88,6 +88,12 @@
   </section>
 
   <section class="cta">
+    <!-- The real launcher icon, drawn as a circle like it sits on a phone.
+         assets/favicon-192.png deliberately: tools/make-site-assets.ps1 built
+         it with the farthest-point circle fit, so the strip's corner survives
+         a round mask (the raw 1024 master would clip it). Decorative - the
+         card text already names the app, so alt stays empty. -->
+    <img class="appicon" src="assets/favicon-192.png" width="96" height="96" alt="">
     <h2>Coming to Google Play</h2>
     <p>There is no download button on this page yet, because the app is not on Google Play yet — and we would rather say that than leave a dead link. Android first, and free.</p>
     <p>If you would use it, the quickest way to have a say today is the survey: ten questions, about 90 seconds, whether you are in a booth every weekend or have never been in one.</p>
