@@ -108,10 +108,16 @@ main { max-width: 760px; margin: 0 auto; }
 .skip:focus { left: 12px; top: 12px; }
 
 /* ---- Header ---------------------------------------------------------- */
+/* Centred (3 Dec 2026, owner request): the wordmark and nav sit down the
+   middle of the page, like the hub's cute blocks in the app. Long prose
+   paragraphs deliberately stay left-aligned — a centre-justified column has a
+   ragged edge on BOTH sides, which is measurably harder to read — but every
+   heading, lede, pill row and card block is centred. */
 .site-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 12px 16px;
   margin-bottom: 28px;
 }
@@ -174,13 +180,18 @@ h1, h2, h3 {
   line-height: 1.2;
   text-wrap: balance;
 }
-h1 { font-size: clamp(28px, 6vw, 40px); margin: 0 0 12px; font-weight: 600; }
-h2 { font-size: 22px; margin: 0 0 12px; font-weight: 500; }
+h1 { font-size: clamp(28px, 6vw, 40px); margin: 0 0 12px; font-weight: 600; text-align: center; }
+/* Section headings centre on every page; the paragraphs under them stay
+   left-aligned for the readability reason above. */
+h2 { font-size: 22px; margin: 0 0 12px; font-weight: 500; text-align: center; }
 h3 { font-size: 18px; margin: 20px 0 6px; font-weight: 500; }
 
-.lede { margin: 0 0 8px; font-size: 18px; max-width: 40em; }
+/* The intro line under every page title: centred like the app's house
+   pattern, and the max-width is centred with it (margin-inline, not just
+   max-width alone, which would leave the block hugging the left). */
+.lede { margin: 0 auto 8px; font-size: 18px; max-width: 40em; text-align: center; }
 .lede + .lede { margin-top: 10px; }   /* the hub runs two: product, then paperwork */
-.updated { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+.updated { margin: 0 0 28px; color: var(--muted); font-size: 15px; text-align: center; }
 
 /* Anchor jumps from a contents list must not tuck the heading under the
    viewport edge; there is no sticky header, so a small gap is enough. */
@@ -245,12 +256,14 @@ strong { font-weight: 700; }
 .note { font-size: 15px; color: var(--muted); }
 .small { font-size: 15px; }
 
-/* Paragraph that starts a sub-topic inside a section. */
+/* Paragraph that starts a sub-topic inside a section. Short note copy, so it
+   follows the house pattern and centres; real prose never uses this class. */
 .section-note {
   background: var(--note);
   border-radius: 16px;
   padding: 14px 18px;
   font-size: 15px;
+  text-align: center;
 }
 .section-note p:last-child { margin-bottom: 0; }
 
@@ -332,7 +345,7 @@ fieldset:last-of-type { margin-bottom: 0; }
   align-items: center;
   gap: 10px;
   width: fit-content;
-  margin: 0 0 18px;
+  margin: 0 auto 18px;   /* centred like every other lone cute block */
   padding: 9px 16px;
   border: 2px solid var(--line);
   border-radius: 999px;
@@ -462,7 +475,7 @@ button { font: inherit; cursor: pointer; }
 .cards { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .cards { grid-template-columns: 1fr 1fr; } }
 .card { display: block; color: inherit; text-decoration: none; }
-.card section { margin: 0; height: 100%; }
+.card section { margin: 0; height: 100%; text-align: center; }
 .card h2 { margin-bottom: 6px; }
 .card p { margin: 0; color: var(--muted); font-size: 16px; }
 .card:hover h2, .card:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 2px; }
@@ -489,6 +502,7 @@ section.plain {
   background: var(--surface);
   padding: 18px 20px;
   box-shadow: 0 6px 0 var(--shadow);
+  text-align: center;   /* short blocks centre; long prose elsewhere stays left */
 }
 .tile h3 { margin: 0 0 6px; font-size: 19px; }
 .tile p { margin: 0; font-size: 16px; }
@@ -515,21 +529,20 @@ section.plain {
   box-shadow: 0 6px 18px var(--shadow);
   background: var(--surface);
 }
-.shot figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
-@media (min-width: 620px) { .shot figcaption { text-align: center; } }
+.shot figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center; }
 
 /* ---- Hub: the one call to action ------------------------------------- */
 /* Baby-pink fill makes the survey the loudest thing on the page without adding
    a second coral block: the text stays espresso (contrast rule) and the coral
    button stays the only coral thing on the page. */
-.cta { background: var(--pill); }
+.cta { background: var(--pill); text-align: center; }
 .cta .button { margin: 4px 0 12px; }
 
 /* ---- Hub: legal pages as pill links ---------------------------------- */
 /* Privacy, terms and deletion are reachable from the header nav, this row and
    the footer, so on the front door they are a signpost rather than a wall of
    cards. The pills are padded past the 44px WCAG floor like every other link. */
-.doclinks { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.doclinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
 .doclinks a {
   display: inline-block;
   padding: 12px 18px;
