@@ -4,9 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found — Boothie</title>
+<meta name="description" content="That Boothie page doesn't exist. The privacy policy, terms, account deletion and the photobooth survey are all linked from here.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#e98298">
-<link rel="stylesheet" href="/assets/legal.css?v=20261127a">
+<!-- Absolute paths throughout: this page is served at any depth, so a relative
+     ../assets would break on /a/b/c. -->
+<!-- The .ico is listed first and also sits at the domain root, where a browser that
+     ignores these tags asks on its own. Built by tools/make-site-assets.ps1. -->
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/legal.css?v=20261202c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,7 +30,7 @@
   </header>
 
   <h1>This page wandered off</h1>
-  <p class="lede">We couldn't find that one. Everything legal lives in three places:</p>
+  <p class="lede">We couldn't find that one. Here is where everything lives:</p>
 
   <div class="cards">
     <a class="card" href="/privacy/">
@@ -42,14 +51,22 @@
         <p>Ten seconds in the app, or by email.</p>
       </section>
     </a>
+    <a class="card" href="/research/">
+      <section>
+        <h2>Photobooth survey</h2>
+        <p>Ten anonymous questions, about 90 seconds.</p>
+      </section>
+    </a>
   </div>
 
   <footer>
     <p>Boothie helps you find photobooths around the UK.</p>
     <nav aria-label="Footer">
+      <a href="/">Home</a>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
       <a href="/delete-account/">Delete account</a>
+      <a href="/research/">Survey</a>
     </nav>
   </footer>
 </main>

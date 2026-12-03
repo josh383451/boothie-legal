@@ -184,7 +184,7 @@ h3 { font-size: 18px; margin: 20px 0 6px; font-weight: 500; }
 
 /* Anchor jumps from a contents list must not tuck the heading under the
    viewport edge; there is no sticky header, so a small gap is enough. */
-h2[id], h3[id] { scroll-margin-top: 16px; }
+h2[id], h3[id], section[id] { scroll-margin-top: 16px; }
 
 /* ---- Contents list (long legal pages) -------------------------------- */
 /* Privacy is ~13 screenfuls on a phone, and someone exercising a data right
@@ -454,10 +454,11 @@ button { font: inherit; cursor: pointer; }
 .send .button { margin: 0; }
 .send .note { margin: 0; }
 
-/* ---- Page picker (index only) ---------------------------------------- */
-/* Four cards (privacy, terms, deletion, survey), so a phone gets one column and
-   anything wider gets an even 2x2 — a 3-column row would leave the survey
-   stranded alone on the second line. */
+/* ---- Page picker (404 page) ------------------------------------------ */
+/* The 404 lists every destination as a card: a phone gets one column, anything
+   wider an even 2x2 — a 3-column row would strand the fourth card alone.
+   The hub used to use this grid; it markets the app now and keeps the legal
+   pages as a row of pill links instead (see .doclinks below). */
 .cards { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .cards { grid-template-columns: 1fr 1fr; } }
 .card { display: block; color: inherit; text-decoration: none; }
@@ -467,6 +468,79 @@ button { font: inherit; cursor: pointer; }
 .card:hover h2, .card:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 2px; }
 .card:hover section { border-color: var(--primary); }
 .card:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 24px; }
+
+/* ---- Hub: wrapper sections and feature tiles ------------------------- */
+/* "What you get" and "The paperwork" only group things that already carry the
+   sticker border. A bordered card around bordered tiles is two boxes deep and
+   reads as clutter, so those wrappers are chrome-less and keep the spacing. */
+section.plain {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  margin: 0 0 24px;
+}
+
+.features { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0 0 18px; }
+@media (min-width: 620px) { .features { grid-template-columns: 1fr 1fr; gap: 16px; } }
+.tile {
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 18px 20px;
+  box-shadow: 0 6px 0 var(--shadow);
+}
+.tile h3 { margin: 0 0 6px; font-size: 19px; }
+.tile p { margin: 0; font-size: 16px; }
+
+/* ---- Hub: app screenshots -------------------------------------------- */
+/* Real screens, not a mock-up: the same pictures the Play listing uses, scaled
+   down to 560px-wide JPEGs by tools/make-site-assets.ps1 (the 1440px originals
+   are 240-770 KB each, far too heavy for a phone-first audience). Two-up even
+   on a 390px phone: side by side they read as "this is the app", where one
+   700px-tall screenshot at a time reads as a wall. The width/height attributes
+   are on the tags so nothing jumps while they load; loading=lazy because on a
+   phone both start below the fold. */
+.shots { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin: 0 0 26px; }
+@media (min-width: 620px) { .shots { gap: 20px; } }
+.shot { margin: 0; }
+.shot img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 6px 18px var(--shadow);
+  background: var(--surface);
+}
+.shot figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+@media (min-width: 620px) { .shot figcaption { text-align: center; } }
+
+/* ---- Hub: the one call to action ------------------------------------- */
+/* Baby-pink fill makes the survey the loudest thing on the page without adding
+   a second coral block: the text stays espresso (contrast rule) and the coral
+   button stays the only coral thing on the page. */
+.cta { background: var(--pill); }
+.cta .button { margin: 4px 0 12px; }
+
+/* ---- Hub: legal pages as pill links ---------------------------------- */
+/* Privacy, terms and deletion are reachable from the header nav, this row and
+   the footer, so on the front door they are a signpost rather than a wall of
+   cards. The pills are padded past the 44px WCAG floor like every other link. */
+.doclinks { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.doclinks a {
+  display: inline-block;
+  padding: 12px 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--link);
+  font-weight: 500;
+  text-decoration: none;
+}
+.doclinks a:hover { background: var(--pill); color: var(--text); }
 
 /* ---- Placeholder blocks (must be gone before publishing) ------------- */
 .todo {

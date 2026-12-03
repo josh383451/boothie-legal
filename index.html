@@ -3,20 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boothie — legal &amp; privacy</title>
-<meta name="description" content="Boothie's privacy policy, terms of service and account deletion steps — in plain English.">
+<title>Boothie — find photobooths near you, all over the UK</title>
+<meta name="description" content="Boothie is a map of photobooths across the UK: where they are, what they cost and what they do. Coming to Google Play, and a 90-second survey that shapes it.">
 <link rel="canonical" href="https://boothieapp.co.uk/">
 <meta name="theme-color" content="#e98298">
-<!-- ?v= busts the browser's cached copy so a retheme is visible on the next
-     reload (GitHub Pages serves the CSS with a 10-minute max-age). -->
-<link rel="stylesheet" href="assets/legal.css?v=20261127a">
+<!-- Brand artwork for tabs, home screens and link previews. Built from the same
+     masters as the launcher and store icons by tools/make-site-assets.ps1.
+     The .ico comes first: a browser that ignores <link> entirely, or a page whose
+     PNG links have not been published yet, still finds /favicon.ico at the root. -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- Link previews: a boothieapp.co.uk link pasted into Instagram, WhatsApp or a
+     text now shows the banner instead of bare grey text. Absolute URLs because
+     preview crawlers do not resolve relatives. -->
+<meta property="og:title" content="Boothie — photobooths, found!">
+<meta property="og:description" content="A map of photobooths across the UK — the cute ones, the vintage ones, the one at the back of a shop. Coming to Google Play.">
+<meta property="og:url" content="https://boothieapp.co.uk/">
+<meta property="og:image" content="https://boothieapp.co.uk/assets/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<!-- ?v= busts the browser's cached copy so a change is visible on the next
+     reload (GitHub Pages serves the CSS with a 10-minute max-age). Bumped with
+     every legal.css change; the subsetted fonts keep their existing names. -->
+<link rel="stylesheet" href="assets/legal.css?v=20261202c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main id="main">
   <header class="site-header">
-    <a class="wordmark" href="./">Boothie</a>
-    <nav class="site-nav" aria-label="Legal pages">
+    <a class="wordmark" href="./" aria-current="page">Boothie</a>
+    <nav class="site-nav" aria-label="Site pages">
+      <a href="#what">What you get</a>
+      <a href="research/">Survey</a>
       <a href="privacy/">Privacy</a>
       <a href="terms/">Terms</a>
       <a href="delete-account/">Delete account</a>
@@ -25,37 +47,88 @@
 
   <img class="hero" src="assets/boothie-banner.png" alt="Boothie — photobooths, found!" width="1600" height="500">
 
-  <h1>The boring but important bits</h1>
-  <p class="lede">Everything to do with your account, your data and the rules of the map — kept short and in plain English. No cookies, no tracking, no surprise clauses.</p>
-  <p class="updated">Last updated 20 November 2026</p>
+  <h1>Find the fun photobooths near you</h1>
+  <p class="lede">Boothie is a map of photobooths across the UK — the cute ones, the vintage ones, the one tucked at the back of a shop that you would never find on your own.</p>
+  <p class="lede">For each booth: where it is, what it costs, and what it actually does — prints, digital copies, props, filters. The app is coming to Google Play, and it will be free.</p>
 
-  <div class="cards">
-    <a class="card" href="privacy/">
-      <section>
-        <h2>Privacy policy</h2>
-        <p>What we collect (very little), why, where it lives and how to get rid of it.</p>
-      </section>
-    </a>
-    <a class="card" href="terms/">
-      <section>
-        <h2>Terms of service</h2>
-        <p>The agreement for using Boothie: house rules, moderation and the small print.</p>
-      </section>
-    </a>
-    <a class="card" href="delete-account/">
-      <section>
-        <h2>Delete your account</h2>
-        <p>How to wipe your account and saved booths, in the app or by email.</p>
-      </section>
-    </a>
+  <div class="shots">
+    <figure class="shot">
+      <img src="assets/shots/screenshot-1-map.jpg" width="560" height="1089" loading="lazy" decoding="async"
+           alt="A Boothie screenshot: a pastel street map with a coral photobooth pin in the middle, a search box above it, and a card for the nearest booth resting along the bottom edge.">
+      <figcaption>The map, with the nearest booth peeking up from the bottom.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="assets/shots/screenshot-2-list.jpg" width="560" height="1089" loading="lazy" decoding="async"
+           alt="A Boothie screenshot: the list of booths nearby, each card showing a name, the address, how far away it is, and its type and price.">
+      <figcaption>The same booths as a list, nearest first.</figcaption>
+    </figure>
   </div>
+
+  <section class="plain" id="what">
+    <h2>What you get</h2>
+    <div class="features">
+      <div class="tile">
+        <h3>See what is nearby</h3>
+        <p>Open the map and the booths around you are right there, nearest first. Would rather not share your location? Search a city or postcode instead.</p>
+      </div>
+      <div class="tile">
+        <h3>Know before you go</h3>
+        <p>Price band, booth type, and the detail that decides it: props, a green screen, filters, wheelchair access, whether you get a digital copy as well as the strip.</p>
+      </div>
+      <div class="tile">
+        <h3>Heart your favourites</h3>
+        <p>Tap the heart on any booth and it waits for you in your saved list, with the address and one tap to Google Maps for directions.</p>
+      </div>
+      <div class="tile">
+        <h3>Add the ones we have missed</h3>
+        <p>Found a booth we do not know about? Drop a pin, describe it, add photos — three steps. A person reads every submission before it goes on the map.</p>
+      </div>
+    </div>
+    <p class="section-note">Boothie covers the whole of the UK, from city centres to seaside arcades. Listings come from OpenStreetMap contributors and from people who add booths they have found. Prices and details change, so it is worth checking with the venue before you travel.</p>
+  </section>
+
+  <section class="cta">
+    <h2>Coming to Google Play</h2>
+    <p>There is no download button on this page yet, because the app is not on Google Play yet — and we would rather say that than leave a dead link. Android first, and free.</p>
+    <p>If you would use it, the quickest way to have a say today is the survey: ten questions, about 90 seconds, whether you are in a booth every weekend or have never been in one.</p>
+    <p><a class="button" href="research/">Take the 90-second survey</a></p>
+    <p class="note">No sign-in. Nothing about you is stored beyond your answers.</p>
+    <!-- When the Play listing is live, the store button goes here alongside the
+         survey button (keep both — the survey keeps collecting after launch):
+    <p><a class="button" href="https://play.google.com/store/apps/details?id=com.boothie.app">Get it on Google Play</a></p>
+    -->
+  </section>
+
+  <section>
+    <h2>Privacy, plainly</h2>
+    <ul>
+      <li>No ads, and no analytics, tracking or profiling SDKs in the app. We count only anonymous daily totals — like "the map was opened 41 times on 2 December" — which say nothing about you. This page sets no cookies and loads nothing from anyone else.</li>
+      <li>Location is optional. Say no and you search for a city instead — the app still works.</li>
+      <li>Booths, reviews and photos you post are not linked to your account. Posting needs a Google sign-in so the map stays friendly; browsing does not need one at all.</li>
+      <li>Delete your account in the app whenever you like, and your profile and saved booths go with it.</li>
+    </ul>
+    <p>The full policy is short and in plain English: <a href="privacy/">Privacy policy</a>.</p>
+  </section>
+
+  <section class="plain">
+    <h2>The paperwork</h2>
+    <nav class="doclinks" aria-label="Legal pages">
+      <a href="privacy/">Privacy policy</a>
+      <a href="terms/">Terms of service</a>
+      <a href="delete-account/">Delete your account</a>
+    </nav>
+  </section>
+
+  <p class="updated">Last updated 2 December 2026</p>
 
   <footer>
     <p>Boothie helps you find photobooths around the UK.</p>
+    <p>Booth locations come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).</p>
     <nav aria-label="Footer">
       <a href="privacy/">Privacy</a>
       <a href="terms/">Terms</a>
       <a href="delete-account/">Delete account</a>
+      <a href="research/">Survey</a>
     </nav>
   </footer>
 </main>
